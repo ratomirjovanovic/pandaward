@@ -1,0 +1,97 @@
+name: realapps
+
+# Scans the applications of research/realapps/targets-round3.md at their
+# pinned commits with the built-in adapters of PandaWard (the scan of
+# round 2, run_round2.py unchanged) and with Semgrep p/default, one job per
+# application, and keeps the findings as artifacts. Manual only; the
+# verdicts are read from the artifacts afterwards. See issue 609.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SEMGREP_VERSION: 1.182.0
+  GOTOOLCHAIN: local
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.m.outputs.apps }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: m
+        run: |
+          set -eu
+          apps=$(python3 -I -c 'import json,sys; print(json.dumps([l.rstrip("\n").split("\t")[1] for l in open("research/realapps/targets-round3.tsv", encoding="utf-8") if l.strip()]))')
+          echo "apps=$apps" >> "$GITHUB_OUTPUT"
+
+  scan:
+    needs: matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        repo: ${{ fromJson(needs.matrix.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - name: Build PandaWard
+        run: go build -o "$RUNNER_TEMP/pandaward" ./cmd/pandaward
+      - name: Install Semgrep
+        run: pipx install "semgrep==${SEMGREP_VERSION}"
+      - name: Scan with PandaWard
+        env:
+          REPO: ${{ matrix.repo }}
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/work"
+          awk -F'\t' -v r="$REPO" '$2 == r' research/realapps/targets-round3.tsv > "$RUNNER_TEMP/one.tsv"
+          test -s "$RUNNER_TEMP/one.tsv"
+          python3 -I research/realapps/run_round2.py "$RUNNER_TEMP/one.tsv" "$RUNNER_TEMP/work" "$RUNNER_TEMP/pandaward"
+      - name: Scan with Semgrep p/default
+        env:
+          REPO: ${{ matrix.repo }}
+        run: |
+          set -eu
+          dir="$RUNNER_TEMP/work/${REPO////__}"
+          state=ok
+          timeout 900 semgrep scan --config p/default --json --metrics=off --quiet --output "$dir/semgrep.json" "$dir/src" || state=failed
+          echo "$state" > "$dir/semgrep-state.txt"
+      - name: Record the versions
+        env:
+          REPO: ${{ matrix.repo }}
+        run: |
+          set -eu
+          dir="$RUNNER_TEMP/work/${REPO////__}"
+          {
+            echo "pandaward_commit=$GITHUB_SHA"
+            echo "semgrep=$SEMGREP_VERSION"
+            echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "app_commit=$(git -C "$dir/src" rev-parse HEAD)"
+          } > "$dir/versions.txt"
+      - name: Collect the results
+        env:
+          REPO: ${{ matrix.repo }}
+        run: |
+          set -eu
+          dir="$RUNNER_TEMP/work/${REPO////__}"
+          mkdir -p "$RUNNER_TEMP/out"
+          for f in findings.json state.txt semgrep.json semgrep-state.txt versions.txt; do
+            test -f "$dir/$f" && cp "$dir/$f" "$RUNNER_TEMP/out/$f" || true
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: round3-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/out
+          retention-days: 30
