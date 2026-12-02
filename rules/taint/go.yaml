@@ -239,6 +239,20 @@ sanitizers:
       - len
       - uuid.Parse
       - net.ParseIP
+      # github.com/spf13/cast: a number or a boolean cannot change a query or a path
+      - github_com.spf13.cast.ToInt
+      - github_com.spf13.cast.ToInt8
+      - github_com.spf13.cast.ToInt16
+      - github_com.spf13.cast.ToInt32
+      - github_com.spf13.cast.ToInt64
+      - github_com.spf13.cast.ToUint
+      - github_com.spf13.cast.ToUint8
+      - github_com.spf13.cast.ToUint16
+      - github_com.spf13.cast.ToUint32
+      - github_com.spf13.cast.ToUint64
+      - github_com.spf13.cast.ToFloat32
+      - github_com.spf13.cast.ToFloat64
+      - github_com.spf13.cast.ToBool
   - kinds: [xss]
     calls:
       - html.EscapeString
@@ -274,6 +288,20 @@ sanitizers:
   - kinds: [sql]
     methods:
       - Quote
+  # The typed condition builders of gorm-gen (q.ID.Eq(v), q.Name.Like(v)) bind the
+  # value as a parameter; what they return is a condition, not SQL text.
+  - kinds: [sql]
+    methods:
+      - Eq
+      - Neq
+      - Gt
+      - Gte
+      - Lt
+      - Lte
+      - In
+      - NotIn
+      - Between
+      - Like
 
 guards:
   - kinds: [all]
