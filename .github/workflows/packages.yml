@@ -44,6 +44,9 @@ jobs:
         run: |
           Invoke-Expression "& {$(Invoke-RestMethod https://get.scoop.sh)} -RunAsAdmin"
           $env:PATH = "$env:USERPROFILE\scoop\shims;$env:PATH"
+          # A pull request checks out a detached HEAD, and Scoop updates a bucket
+          # with git pull, which needs a branch.
+          git checkout -B bucket-test
           # Scoop needs a git URL, not a plain path.
           $repo = "file:///" + ($env:GITHUB_WORKSPACE -replace "\\", "/")
           scoop bucket add pandaward $repo
