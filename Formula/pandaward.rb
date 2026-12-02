@@ -2,28 +2,28 @@
 class Pandaward < Formula
   desc "Local, evidence-based application security assessment"
   homepage "https://github.com/ratomirjovanovic/pandaward"
-  version "0.2.19"
+  version "0.2.20"
   license "AGPL-3.0-only"
 
   on_macos do
     on_arm do
-      url "https://github.com/ratomirjovanovic/pandaward/releases/download/v0.2.19/pandaward-darwin-arm64"
-      sha256 "a17c0ee6f5b6cb0baacaf221a61debc9a5fdfcedf981bd20ffc47f68b0427d1f"
+      url "https://github.com/ratomirjovanovic/pandaward/releases/download/v0.2.20/pandaward-darwin-arm64"
+      sha256 "a95a618c2d4d6c191058393babbf87c6ebd297d3dd40ced9d480b1181893e8f9"
     end
     on_intel do
-      url "https://github.com/ratomirjovanovic/pandaward/releases/download/v0.2.19/pandaward-darwin-amd64"
-      sha256 "b249cb19b059c114be90827f3aae867d2f425ff988ad664406a7d57fb11839de"
+      url "https://github.com/ratomirjovanovic/pandaward/releases/download/v0.2.20/pandaward-darwin-amd64"
+      sha256 "bf704a8105e8a748c78ab822b79b786a79377e38a0be95dbd349c9e671dc6b26"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/ratomirjovanovic/pandaward/releases/download/v0.2.19/pandaward-linux-arm64"
-      sha256 "99ca7f0cbd9a00c80f6d0e67417c91b42fdf275f2094981cb2b286c944dcc950"
+      url "https://github.com/ratomirjovanovic/pandaward/releases/download/v0.2.20/pandaward-linux-arm64"
+      sha256 "e4b4be71e5c55f0de78fa75fd0b28e973959f11d7ea1be95b79a486a47bd2759"
     end
     on_intel do
-      url "https://github.com/ratomirjovanovic/pandaward/releases/download/v0.2.19/pandaward-linux-amd64"
-      sha256 "a2ef27a083eacfba880c51888de81bf21b5b56c869d5a9652999ccc691ec6d6a"
+      url "https://github.com/ratomirjovanovic/pandaward/releases/download/v0.2.20/pandaward-linux-amd64"
+      sha256 "06cb607d9d103978d12690d90c27330dfa3219a59dc7d2d836174de103d8081b"
     end
   end
 
