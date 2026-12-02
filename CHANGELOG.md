@@ -2,6 +2,14 @@
 
 All notable changes to PandaWard. Versions follow the release tags; each release page has binaries, checksums, the SBOM and build provenance. PandaWard was called PenSec before 0.2.0.
 
+## [0.2.20] - 2026-12-02
+
+### Changed
+- Go taint: the number and boolean conversions of `github.com/spf13/cast` (`cast.ToInt`, `cast.ToUint64`, `cast.ToFloat64`, `cast.ToBool` and the sized variants) are sanitizers, and the typed condition builders of gorm-gen (`Eq`, `Neq`, `Gt`, `Gte`, `Lt`, `Lte`, `In`, `NotIn`, `Between`, `Like`) return a condition, not SQL text (#619). On one Go application of round 3 of the measurement, `taint.go-sql-injection` went from 56 to 2 high findings; three other Go applications did not change. `cast.ToString` and a string request value in SQL text are still reported.
+
+### Fixed
+- The scoop check of the packages workflow runs on pull requests: the checkout is put on a branch before Scoop adds it as a bucket (#617).
+
 ## [0.2.19] - 2026-12-02
 
 ### Added
