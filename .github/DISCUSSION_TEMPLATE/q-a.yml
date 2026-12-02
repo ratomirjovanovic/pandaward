@@ -15,7 +15,7 @@ body:
     attributes:
       label: PandaWard version
       description: Output of `pandaward version`.
-      placeholder: "0.2.18"
+      placeholder: "0.2.19"
   - type: dropdown
     id: how
     attributes:
