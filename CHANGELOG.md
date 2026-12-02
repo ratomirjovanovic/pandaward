@@ -2,6 +2,22 @@
 
 All notable changes to PandaWard. Versions follow the release tags; each release page has binaries, checksums, the SBOM and build provenance. PandaWard was called PenSec before 0.2.0.
 
+## [0.2.19] - 2026-12-02
+
+### Added
+- Go taint: a function or method of the project that returns true only after comparing a parameter with data of the program (`==` or `strings.EqualFold` against a value that no parameter feeds), and whose false branch ends the handler, is a check of the argument. A scope check before an outgoing request is no longer reported as SSRF (#607). PandaWard's own report on `internal/zap/proxy.go` was the case.
+- A manual `realapps` workflow that scans the applications of round 3 on GitHub Actions with PandaWard and Semgrep `p/default` and keeps the findings as artifacts (#609).
+- Round 3 of the measurement on ordinary open-source applications (#470, #611): 16 applications that no fix was written from. Of 316 high and critical findings of PandaWard, 296 were false positives by reviewer verdict, 19 true and 1 unclear; Semgrep `p/default`, ERROR findings: 252 of 262 false positives, 10 true (hardening). Totals only: the true findings are reported to the maintainers first. The advisory benchmark results for PandaWard and Semgrep with the miss categories are published too (#467).
+- `docs/SELF-SCAN.md`: what PandaWard reports on its own repository, and why (#595).
+
+### Changed
+- Fewer false positives on code that is not a weakness, from the findings of the 19 applications of rounds 1 and 2 (#470): SQL built from constants, placeholders, names set by a constructor or checked by a validator, and statements in migrations are listed as information (#591, #596, #601); `eval`, `exec` and shell matches wholly inside a string or docstring are information (#597); TLS verification switched off only inside a condition that reads a setting is information (#598); an object literal written with `res.send` is JSON, not an HTML flow (#599).
+- Taint: a site path pattern guards a redirect and `filterXSS` sanitizes HTML (#590); text appended after a query or fragment marker cannot change a redirect host (#592); a call of a small check that throws is followed past the call budget (#593); in Go, a request URI and a `Sprintf` with the value after a query marker are safe redirect targets (#594).
+- The self-scan excludes copied advisory data (#595).
+
+### Fixed
+- The CVE benchmark runs two jobs per shard, so Opengrep keeps CVE-2017-16083 and the weekly gate stays green (#603, #604).
+
 ## [0.2.18] - 2026-11-21
 
 ### Added
