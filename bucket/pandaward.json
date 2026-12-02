@@ -1,12 +1,12 @@
 {
-    "version": "0.2.19",
+    "version": "0.2.20",
     "description": "Local, evidence-based application security assessment.",
     "homepage": "https://github.com/ratomirjovanovic/pandaward",
     "license": "AGPL-3.0-only",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/ratomirjovanovic/pandaward/releases/download/v0.2.19/pandaward-windows-amd64.exe#/pandaward.exe",
-            "hash": "4bba2f0f38f2a6f21c8f97a3943a3057fb5e666a35752a3811fe433f83095134"
+            "url": "https://github.com/ratomirjovanovic/pandaward/releases/download/v0.2.20/pandaward-windows-amd64.exe#/pandaward.exe",
+            "hash": "d5aa294168cfb423453ec57de16fabea9d2890364e44d914e6ac751f4c16818a"
         }
     },
     "bin": "pandaward.exe"
