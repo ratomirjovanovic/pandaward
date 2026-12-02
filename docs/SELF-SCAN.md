@@ -35,6 +35,8 @@ Open findings by severity: 1 high, 8 low, 329 information (338 in total). No cri
 
 `taint.go-ssrf` at `internal/zap/proxy.go:157`. The proxy that sits between ZAP and the target builds an outgoing request from the URL ZAP sent (`http.NewRequestWithContext(..., u.String(), ...)`). That is what a forward proxy does, so the rule is right that the request URL comes from the request. It is not reachable by an unscoped caller: the request is sent with `p.g.RoundTrip(out)`, and `scope.Guard.RoundTrip` runs `admit` first (`internal/scope/guard.go`), which refuses a URL outside the approved manifest (`InScope`), a method that is not allowed, a state-changing method outside staging or local, and anything past the request budget or after a halt. A CONNECT is also checked against the manifest's https origins before the tunnel opens (`originInScope`). The engine does not know that `Guard.RoundTrip` is an allowlist, so the finding stays open and is a false positive on this reading.
 
+Update (#607): the engine now reads a Go function of the project that returns true only for a value it found equal to data of the program (`originInScope`) as a check of its argument, when the handler ends on the other branch. With that, this finding is no longer reported on `internal/zap/proxy.go`. The numbers above are the scan as it was taken, and are not changed.
+
 ## Low findings
 
 All eight are test files that contain a fake value on purpose, to test redaction or secret detection:

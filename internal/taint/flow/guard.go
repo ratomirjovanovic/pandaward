@@ -227,6 +227,13 @@ func (f *fnRun) refine(st State, cond ir.Operand, edge bool) State {
 	if o, kinds, ok := f.valueCheck(f.fn, val, d, edge, 0); ok {
 		markOp(o, kinds)
 	}
+	for _, g := range f.e.spec.Guards {
+		if g.Allowlist {
+			for _, o := range f.predicateCheck(d, st, edge) {
+				markOp(o, g.Kinds)
+			}
+		}
+	}
 	if out == nil {
 		return st
 	}
