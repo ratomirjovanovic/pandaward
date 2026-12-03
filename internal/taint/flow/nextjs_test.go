@@ -13,7 +13,7 @@ import (
 
 // appFlows analyzes one file of an application (not a library) and
 // returns "sink:line" for each flow, sorted.
-func appFlows(t *testing.T, name, src string) []string {
+func appFlows(t *testing.T, name, src string, roots ...string) []string {
 	t.Helper()
 	spec, err := taint.Load("jsir")
 	if err != nil {
@@ -21,6 +21,7 @@ func appFlows(t *testing.T, name, src string) []string {
 	}
 	f := js.Parse(name, src, js.OptionsFor(name))
 	p := New(spec).NewProject(func(string) (*ir.Module, []string) { return nil, nil })
+	p.NextRoots = roots
 	var out []string
 	for _, x := range p.AnalyzeOne(js.Lower(f, name, nil), strings.Split(src, "\n")) {
 		out = append(out, fmt.Sprintf("%s:%d", x.Sink.ID, x.Line))
@@ -113,6 +114,21 @@ export async function getServerSideProps({ query }) {
   return { props: {} }
 }
 export default function P() { return null }`},
+		{"method of a project class named like a sink", "app/api/w/[id]/route.ts", `import { exec } from 'child_process'
+class Engine {
+  execute(id) {
+    return id.length
+  }
+  query(q) {
+    exec('run ' + q) // cmd
+  }
+}
+export async function GET(req, { params }) {
+  const { id } = await params
+  const e = new Engine()
+  e.execute(id)
+  e.query(id)
+}`},
 		{"not next files", "lib/util.ts", `import { exec } from 'child_process'
 export default function run(cmd) {
   exec(cmd)
@@ -133,9 +149,27 @@ export async function GET(request) {
 			}
 		}
 		sort.Strings(want)
-		got := appFlows(t, c.file, c.src)
+		got := appFlows(t, c.file, c.src, "")
 		if strings.Join(got, " ") != strings.Join(want, " ") {
 			t.Errorf("%s:\n got %v\nwant %v", c.name, got, want)
 		}
+	}
+}
+
+// TestNextJSOnlyInNextApps checks that a page or route file counts as one
+// only under a package that depends on Next.js.
+func TestNextJSOnlyInNextApps(t *testing.T) {
+	src := `import { exec } from 'child_process'
+export default function Page(props) {
+  exec('ls ' + props.params.slug)
+}`
+	if got := appFlows(t, "web/app/a/page.tsx", src); len(got) != 0 {
+		t.Errorf("no Next.js app: got %v", got)
+	}
+	if got := appFlows(t, "web/app/a/page.tsx", src, "admin"); len(got) != 0 {
+		t.Errorf("other app: got %v", got)
+	}
+	if got := appFlows(t, "web/app/a/page.tsx", src, "web"); len(got) != 1 {
+		t.Errorf("Next.js app: got %v", got)
 	}
 }

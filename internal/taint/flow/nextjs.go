@@ -47,7 +47,10 @@ func (p *Project) nextEntries(r *run) {
 	if !isJSPath(r.mod.Path) {
 		return
 	}
-	role := nextRole(r.mod.Path)
+	role := ""
+	if p.inNextApp(r.mod.Path) {
+		role = nextRole(r.mod.Path)
+	}
 	moduleAction := useServer(r.lines, 0)
 	seen := map[*ir.Function]bool{}
 	for _, name := range sortedKeys(r.exit) {
@@ -85,6 +88,17 @@ func (p *Project) nextEntries(r *run) {
 		p.calls, p.work = 0, 0
 		r.function(fn, r.nextParams(fn, 0, "server action "+fn.Name), false)
 	}
+}
+
+// inNextApp reports a file of a Next.js application of the project.
+func (p *Project) inNextApp(file string) bool {
+	file = strings.ReplaceAll(file, "\\", "/")
+	for _, root := range p.NextRoots {
+		if root == "" || strings.HasPrefix(file, root+"/") {
+			return true
+		}
+	}
+	return false
 }
 
 // nextParams sets the parameters of fn from the from-th on to request
