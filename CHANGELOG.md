@@ -2,6 +2,12 @@
 
 All notable changes to PandaWard. Versions follow the release tags; each release page has binaries, checksums, the SBOM and build provenance. PandaWard was called PenSec before 0.2.0.
 
+## [0.2.21] - 2026-12-03
+
+### Changed
+- Python taint: a request value that was first looked up in the database and matched a row (`Model.query.filter_by(id=x).first()` followed by a check that the row exists, `first_or_404`, `get_or_404`) and then used in a file path is reported as a low-severity hypothesis instead of a high finding, since it equals a stored key (#625). Every shape where a missing row can still reach the path stays high. On one application of round 3 of the measurement, 11 high path traversal findings judged false positive became low; all true findings stay high.
+- JavaScript taint: a JSX spread of props of unknown shape counts as a possible `dangerouslySetInnerHTML` only on a host element, not on a component; and Express `res.send` of an ORM read result, a list, a Buffer or a file read without an encoding, or of any value after a constant plain content type or `res.attachment()` on every path, is not an HTML flow (#626). A type set to HTML, XML or a non-constant value on any path keeps the finding. On round 3, 9 high `taint.js-xss` findings judged false positive are gone; methods of imported project instances are next (#629).
+
 ## [0.2.20] - 2026-12-02
 
 ### Changed
