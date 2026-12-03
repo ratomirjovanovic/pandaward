@@ -795,7 +795,12 @@ func (f *fnRun) instr(in *ir.Instr, st State) {
 		}
 		st[in.Dst] = v
 	case ir.Call:
-		f.set(st, in.Dst, f.call(in, st), line)
+		v := f.call(in, st)
+		f.set(st, in.Dst, v, line)
+		if v.Key != "" && raisingLookup[in.Name] {
+			// first_or_404() returns only when a row was found.
+			f.matchKey(st, v)
+		}
 	}
 }
 
