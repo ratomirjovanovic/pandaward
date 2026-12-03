@@ -18,9 +18,23 @@ const (
 // refine returns the state on one edge of a branch: a guard that holds on
 // that edge marks the checked variable safe for the guard's kinds.
 func (f *fnRun) refine(st State, cond ir.Operand, edge bool) State {
+	if cv, ok := st[cond.Var]; ok && cv.Key != "" && edge {
+		// if row: a row was found by the key
+		st = f.matchedCopy(st, cv)
+	}
 	d := f.fn.Defs[cond.Var]
 	if d == nil {
 		return st
+	}
+	// row is None, row is not None, row == None, row != None
+	if d.Op == ir.Bin && (d.Name == "is" || d.Name == "is not" || d.Name == "==" || d.Name == "!=") {
+		a, b := f.val(st, d.A), f.val(st, d.B)
+		if isNone(a) {
+			a, b = b, a
+		}
+		if a.Key != "" && isNone(b) && ((d.Name == "is not" || d.Name == "!=") == edge) {
+			st = f.matchedCopy(st, a)
+		}
 	}
 	var out State
 	update := func(name string, change func(*Value)) {

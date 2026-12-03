@@ -45,6 +45,16 @@ type Value struct {
 	// containers and functions that only transform their input (base64,
 	// encode, format), even when the engine does not compute it.
 	Pure bool
+	// Matched holds the kinds for which the tainted text equals a key that
+	// a database lookup matched (a row was found by it): reported as a
+	// hypothesis, not as a high finding, since a match is equality under
+	// the database's comparison. Intersected where paths join.
+	Matched taint.Kind
+	// Key is the variable a lookup's result was found by (row of
+	// row = Model.query.filter_by(id=x).first() has Key x), with the trace
+	// x held then, so that a later x is matched only if it is unchanged.
+	Key  string
+	KeyT *taint.Trace
 }
 
 // text returns the constant text of a value: a string constant or the
@@ -188,7 +198,7 @@ func taintOf(v *Value) *Value {
 	if v == nil || v.T == nil && v.W == nil {
 		return empty
 	}
-	return &Value{T: v.T, Safe: v.Safe, Opaque: v.Opaque, W: v.W, WK: v.WK}
+	return &Value{T: v.T, Safe: v.Safe, Opaque: v.Opaque, W: v.W, WK: v.WK, Matched: v.Matched}
 }
 
 // pickTrace returns the trace of a value built from or joined of two
@@ -221,16 +231,17 @@ func mix(v, x *Value) *Value {
 	}
 	if v.T == nil {
 		r := v.copy()
-		r.T, r.Safe, r.Opaque = x.T, x.Safe, x.Opaque
+		r.T, r.Safe, r.Opaque, r.Matched = x.T, x.Safe, x.Opaque, x.Matched
 		return r
 	}
 	t := pickTrace(v, x)
-	if t == v.T && v.Safe&x.Safe == v.Safe && (x.Opaque || !v.Opaque) {
+	if t == v.T && v.Safe&x.Safe == v.Safe && (x.Opaque || !v.Opaque) && v.Matched&x.Matched == v.Matched {
 		return v
 	}
 	r := v.copy()
 	r.T = t
 	r.Safe &= x.Safe
+	r.Matched &= x.Matched
 	r.Opaque = v.Opaque && x.Opaque
 	return r
 }
@@ -255,11 +266,14 @@ func joinDepth(a, b *Value, widen bool, depth int) *Value {
 	r := &Value{}
 	switch {
 	case a.T != nil && b.T != nil:
-		r.T, r.Safe, r.Opaque = pickTrace(a, b), a.Safe&b.Safe, a.Opaque && b.Opaque
+		r.T, r.Safe, r.Opaque, r.Matched = pickTrace(a, b), a.Safe&b.Safe, a.Opaque && b.Opaque, a.Matched&b.Matched
 	case a.T != nil:
-		r.T, r.Safe, r.Opaque = a.T, a.Safe, a.Opaque
+		r.T, r.Safe, r.Opaque, r.Matched = a.T, a.Safe, a.Opaque, a.Matched
 	case b.T != nil:
-		r.T, r.Safe, r.Opaque = b.T, b.Safe, b.Opaque
+		r.T, r.Safe, r.Opaque, r.Matched = b.T, b.Safe, b.Opaque, b.Matched
+	}
+	if a.Key == b.Key && a.KeyT == b.KeyT {
+		r.Key, r.KeyT = a.Key, a.KeyT
 	}
 	if !widen && a.C != nil && b.C != nil && *a.C == *b.C {
 		r.C = a.C
@@ -315,7 +329,10 @@ func joinDepth(a, b *Value, widen bool, depth int) *Value {
 // covers reports, without allocating, that joining v into old would leave
 // old unchanged; false means the join has to be computed.
 func covers(old, v *Value) bool {
-	if v.T != nil && (old.T == nil || old.Safe&v.Safe != old.Safe || old.Opaque && !v.Opaque) {
+	if v.T != nil && (old.T == nil || old.Safe&v.Safe != old.Safe || old.Opaque && !v.Opaque || old.Matched&v.Matched != old.Matched) {
+		return false
+	}
+	if old.Key != "" && (old.Key != v.Key || old.KeyT != v.KeyT) {
 		return false
 	}
 	if old.C != nil && (v.C == nil || *old.C != *v.C) {
@@ -342,7 +359,7 @@ func equal(a, b *Value) bool {
 	if b == nil {
 		b = empty
 	}
-	if (a.T != nil) != (b.T != nil) || a.Safe != b.Safe || a.Q != b.Q || a.Inst != b.Inst || a.Norm != b.Norm || a.Fn != b.Fn || a.Known != b.Known || a.From != b.From || a.Opaque != b.Opaque || a.WK != b.WK || isPure(a) != isPure(b) || a.Hint != b.Hint {
+	if (a.T != nil) != (b.T != nil) || a.Safe != b.Safe || a.Q != b.Q || a.Inst != b.Inst || a.Norm != b.Norm || a.Fn != b.Fn || a.Known != b.Known || a.From != b.From || a.Opaque != b.Opaque || a.Matched != b.Matched || a.Key != b.Key || a.KeyT != b.KeyT || a.WK != b.WK || isPure(a) != isPure(b) || a.Hint != b.Hint {
 		return false
 	}
 	if (a.C == nil) != (b.C == nil) || a.C != nil && *a.C != *b.C {

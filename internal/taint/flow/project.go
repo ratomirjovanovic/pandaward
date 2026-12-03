@@ -604,7 +604,10 @@ func encode(sb *strings.Builder, v *Value, depth int) {
 		return
 	}
 	if v.T != nil {
-		fmt.Fprintf(sb, "t%p/%d/%t", v.T, v.Safe, v.Opaque)
+		fmt.Fprintf(sb, "t%p/%d/%t/%d", v.T, v.Safe, v.Opaque, v.Matched)
+	}
+	if v.Key != "" {
+		fmt.Fprintf(sb, "k%s/%p", v.Key, v.KeyT)
 	}
 	if v.C != nil {
 		fmt.Fprintf(sb, "c%d:%q", v.C.Kind, v.C.Val)

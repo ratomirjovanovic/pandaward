@@ -299,6 +299,12 @@ func taintSignal(fd taint.Finding, f *inventory.File, collector string) model.Si
 		// that is attacker input depends on the application using it.
 		sev, conf = model.SevMedium, model.Hypothesis
 	}
+	note := ""
+	if fd.Matched {
+		// The value matched a stored row before it reached the sink.
+		sev, conf = model.SevLow, model.Hypothesis
+		note = " The value was first looked up in the database and a row was found by it, so it equals a stored key; build the path from the row's field rather than from the request."
+	}
 	// Each step is redacted on its own: the steps quote code, which may
 	// hold secrets, and redacting the whole message would cut a long flow
 	// across files short.
@@ -318,7 +324,7 @@ func taintSignal(fd taint.Finding, f *inventory.File, collector string) model.Si
 	return model.Signal{
 		RuleID: k.ID, ControlID: k.Control, Title: k.Title, Severity: sev, Confidence: conf, CWE: k.CWE,
 		File: f.Path, StartLine: fd.Line, EndLine: fd.EndLine, Snippet: snippet,
-		Message: k.Message + " Flow: " + strings.Join(steps, " -> ") + ".", Fix: k.Fix, Collector: collector,
+		Message: k.Message + " Flow: " + strings.Join(steps, " -> ") + "." + note, Fix: k.Fix, Collector: collector,
 	}
 }
 

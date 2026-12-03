@@ -223,7 +223,15 @@ func (f *fnRun) callResolved(c *call, st State) *Value {
 	}
 	if in.Name != "" && f.e.lookups[in.Name] && c.recv.T == nil {
 		// A lookup in a store the request does not fill.
-		return &Value{}
+		r := &Value{}
+		if f.python() {
+			if key := f.lookupKey(c, st); key != "" {
+				r.Key, r.KeyT = key, st[key].T
+			} else if c.recv.Key != "" && !keyLost[in.Name] {
+				r.Key, r.KeyT = c.recv.Key, c.recv.KeyT
+			}
+		}
+		return r
 	}
 	r := &Value{}
 	r = mix(r, c.recv)
@@ -651,7 +659,7 @@ func (f *fnRun) sinks(c *call, st State) {
 		}
 		for _, v := range vals {
 			if v.tainted(s.Kind) && !(s.TextOnly && v.Opaque) && !(s.Kind == taint.XSS && f.javascript() && jsonObject(v)) {
-				f.foundSpan(s, c.in.Pos, v.T)
+				f.foundMatched(s, c.in.Pos, v.T, v.Matched&s.Kind == s.Kind)
 				break
 			}
 			if s.UnlessConstant && v.T == nil && !isPure(v) {
@@ -760,7 +768,7 @@ func contains(list []string, s string) bool {
 }
 
 func (f *fnRun) found(s *taint.Sink, line int, v *Value) {
-	f.foundAt(s, line, v.T)
+	f.foundMatched(s, ir.Pos{Line: line}, v.T, v.Matched&s.Kind == s.Kind)
 }
 
 // foundUnknown records a finding at a sink whose input has no known
@@ -968,13 +976,25 @@ func (f *fnRun) foundAt(s *taint.Sink, line int, t *taint.Trace) {
 // foundSpan is foundAt for a call whose arguments may span lines up to
 // pos.End, which the finding covers.
 func (f *fnRun) foundSpan(s *taint.Sink, pos ir.Pos, t *taint.Trace) {
+	f.foundMatched(s, pos, t, false)
+}
+
+// foundMatched is foundSpan for a value that may equal a key a lookup
+// matched. A flow that is not matched replaces a matched one at the same
+// sink: a helper called once with a checked id and once without it is
+// reported as the unchecked call.
+func (f *fnRun) foundMatched(s *taint.Sink, pos ir.Pos, t *taint.Trace, matched bool) {
 	line := pos.Line
 	if s.RequestOnly && t != nil && t.Root().Library {
 		return // a library that opens the path it is given does its job
 	}
 	k := f.mod.Path + "|" + s.ID + ":" + strconv.Itoa(line)
-	if _, ok := f.p.findings[k]; ok {
-		return
+	replace := false
+	if old, ok := f.p.findings[k]; ok {
+		if !old.Matched || matched {
+			return
+		}
+		replace = true
 	}
 	step := taint.Step{Line: line, What: f.text(line), File: f.mod.Path}
 	tr := t.AddStep(step)
@@ -987,8 +1007,10 @@ func (f *fnRun) foundSpan(s *taint.Sink, pos ir.Pos, t *taint.Trace) {
 			steps[i].File = ""
 		}
 	}
-	f.p.findings[k] = taint.Finding{Sink: s, File: f.mod.Path, Line: line, EndLine: max(line, pos.End), Steps: steps, Library: t != nil && t.Root().Library}
-	f.p.order = append(f.p.order, k)
+	f.p.findings[k] = taint.Finding{Sink: s, File: f.mod.Path, Line: line, EndLine: max(line, pos.End), Steps: steps, Library: t != nil && t.Root().Library, Matched: matched}
+	if !replace {
+		f.p.order = append(f.p.order, k)
+	}
 }
 
 // uncalled analyzes the functions fn writes in place that nothing called
