@@ -1,0 +1,30 @@
+{
+  "CVE": "GHSA-87rx-r765-9c93",
+  "state": "PUBLISHED",
+  "repository": "https://github.com/Dokploy/dokploy.git",
+  "prePatch": {
+    "commit": "0022b72b0f0a6259de82cfde903397b9a5ff0930",
+    "weaknesses": [
+      {
+        "location": {
+          "file": "apps/dokploy/server/wss/docker-stats.ts",
+          "line": 196
+        },
+        "explanation": "The appName query parameter of the docker stats WebSocket reaches recordAdvancedStats, which builds a filesystem path from it and creates directories and writes files, so ../ sequences escape the monitoring directory."
+      },
+      {
+        "location": {
+          "file": "apps/dokploy/server/wss/docker-stats.ts",
+          "line": 100
+        },
+        "explanation": "Only presence of appName is checked here; the fix adds the missing name format and '..' validation right after this check."
+      }
+    ]
+  },
+  "postPatch": {
+    "commit": "f2b31b1f8d469c0226cee2e202b770cca6badb71"
+  },
+  "CWEs": [
+    "CWE-022"
+  ]
+}

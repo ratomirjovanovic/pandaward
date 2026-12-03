@@ -1,0 +1,37 @@
+{
+  "CVE": "GHSA-9wh8-6gp5-gx53",
+  "state": "PUBLISHED",
+  "repository": "https://github.com/payloadcms/payload.git",
+  "prePatch": {
+    "commit": "59c52a7cc8f5f122494e900aa439d2785b151b74",
+    "weaknesses": [
+      {
+        "location": {
+          "file": "packages/richtext-lexical/src/features/converters/lexicalToHtml/async/converters/table.ts",
+          "line": 35
+        },
+        "explanation": "Stored rich text table cell headerState is not type-checked and is interpolated into a class attribute of the HTML that the admin version-diff view renders with dangerouslySetInnerHTML, enabling stored XSS."
+      },
+      {
+        "location": {
+          "file": "packages/richtext-lexical/src/features/converters/lexicalToHtml/async/converters/table.ts",
+          "line": 42
+        },
+        "explanation": "Stored colSpan is interpolated unescaped into an HTML attribute rendered by the version comparison view."
+      },
+      {
+        "location": {
+          "file": "packages/richtext-lexical/src/features/converters/lexicalToHtml/async/converters/table.ts",
+          "line": 43
+        },
+        "explanation": "Stored rowSpan is interpolated unescaped into an HTML attribute rendered by the version comparison view."
+      }
+    ]
+  },
+  "postPatch": {
+    "commit": "bed603f65e803ea897a477de9e3b2573e7c6eb48"
+  },
+  "CWEs": [
+    "CWE-079"
+  ]
+}

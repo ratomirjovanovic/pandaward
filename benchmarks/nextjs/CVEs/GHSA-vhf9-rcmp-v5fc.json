@@ -1,0 +1,23 @@
+{
+  "CVE": "GHSA-vhf9-rcmp-v5fc",
+  "state": "PUBLISHED",
+  "repository": "https://github.com/umami-software/umami.git",
+  "prePatch": {
+    "commit": "a496b2fd9c7b2f5bfb43b966c079c2c26d26620f",
+    "weaknesses": [
+      {
+        "location": {
+          "file": "src/lib/params.ts",
+          "line": 86
+        },
+        "explanation": "The client-supplied filter.paramName from the request body is kept as the SQL placeholder name and interpolated into raw SQL run by $queryRawUnsafe, allowing injection after the first {{...}} token."
+      }
+    ]
+  },
+  "postPatch": {
+    "commit": "4fa976951959993f8f165a6bcd79130a6d0df927"
+  },
+  "CWEs": [
+    "CWE-089"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "CVE": "GHSA-4hgh-5rhf-4qpm",
+  "state": "PUBLISHED",
+  "repository": "https://github.com/gitroomhq/postiz-app.git",
+  "prePatch": {
+    "commit": "68c8ea6e4fd08cc0e43be1d54c78599948e8fca3",
+    "weaknesses": [
+      {
+        "location": {
+          "file": "apps/frontend/src/app/(app)/api/uploads/[[...path]]/route.ts",
+          "line": 33
+        },
+        "explanation": "The catch-all route segments (URL-decoded, may contain ../) are joined onto UPLOAD_DIRECTORY without confinement and opened with createReadStream, allowing arbitrary file read."
+      },
+      {
+        "location": {
+          "file": "apps/frontend/src/app/(app)/api/uploads/[[...path]]/route.ts",
+          "line": 34
+        },
+        "explanation": "The same unconfined request path reaches statSync, disclosing file metadata outside the upload directory."
+      }
+    ]
+  },
+  "postPatch": {
+    "commit": "793606226f981706cc0201c8023f0f2b57ce08e4"
+  },
+  "CWEs": [
+    "CWE-022"
+  ]
+}
