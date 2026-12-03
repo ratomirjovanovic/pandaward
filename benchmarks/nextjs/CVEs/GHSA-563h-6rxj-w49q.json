@@ -1,0 +1,23 @@
+{
+  "CVE": "GHSA-563h-6rxj-w49q",
+  "state": "PUBLISHED",
+  "repository": "https://github.com/Dokploy/dokploy.git",
+  "prePatch": {
+    "commit": "c867a3c4c9d921b0058676134d06334115a37a8f",
+    "weaknesses": [
+      {
+        "location": {
+          "file": "apps/dokploy/server/api/routers/settings.ts",
+          "line": 601
+        },
+        "explanation": "The path input of settings.updateTraefikFile is passed unconfined to writeTraefikConfigInPath, letting the caller overwrite arbitrary files locally or on a managed server."
+      }
+    ]
+  },
+  "postPatch": {
+    "commit": "53464e9096a0976e8e4a8f3a1908bc1054e45a37"
+  },
+  "CWEs": [
+    "CWE-073"
+  ]
+}

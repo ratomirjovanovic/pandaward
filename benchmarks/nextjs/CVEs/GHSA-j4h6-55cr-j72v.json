@@ -1,0 +1,30 @@
+{
+  "CVE": "GHSA-j4h6-55cr-j72v",
+  "state": "PUBLISHED",
+  "repository": "https://github.com/Dokploy/dokploy.git",
+  "prePatch": {
+    "commit": "c0f07f1427fda296986c168d85de2123a3cacfca",
+    "weaknesses": [
+      {
+        "location": {
+          "file": "apps/dokploy/pages/_document.tsx",
+          "line": 135
+        },
+        "explanation": "Stored whitelabeling customCss from getPublicWhitelabelingConfig is passed to the document props without any sanitization."
+      },
+      {
+        "location": {
+          "file": "apps/dokploy/pages/_document.tsx",
+          "line": 99
+        },
+        "explanation": "customCss is injected into a <style> element with dangerouslySetInnerHTML, so a </style> breakout yields stored XSS on every page."
+      }
+    ]
+  },
+  "postPatch": {
+    "commit": "6282b6ef398df31b133685f9b1dba43a9350188d"
+  },
+  "CWEs": [
+    "CWE-079"
+  ]
+}
