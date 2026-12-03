@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/ratomirjovanovic/pandaward/internal/taint"
+	"github.com/ratomirjovanovic/pandaward/internal/taint/ir"
 )
 
 // Express picks the type of a response from the JavaScript type of the
@@ -24,11 +25,10 @@ const objectInst = "<object>"
 const (
 	textFlag = "!plaintype"
 	typeFlag = "!settype"
+	// attachFlag holds a constant true when every path called
+	// res.attachment(): a browser downloads the body, whatever its type.
+	attachFlag = "!attachment"
 )
-
-// spreadFlag marks an object literal with a spread of an object the engine
-// does not know ({ ...headers }): it may hold keys the engine cannot name.
-const spreadFlag = "!spread"
 
 // notTextCall marks the result of a call that returns an object, a list or
 // bytes (Buffer.from(x), Model.findOne(q), fs.readFile(p) without an
@@ -66,21 +66,53 @@ func (f *fnRun) responseType(c *call, st State, r *Value) *Value {
 	if !f.javascript() || c.recv.Inst != "express.response" {
 		return r
 	}
-	set, safe := responseTypeCall(c)
-	if !set {
+	set, safe := f.responseTypeCall(c)
+	if r.Inst == "express.response" && r != c.recv {
 		// res.status(404).send(x): the chain keeps the response's marks.
-		if r.Inst == "express.response" && r != c.recv {
-			r = withFlags(r, plainResponse(c.recv), typedResponse(c.recv))
+		r = withFlags(r, plainResponse(c.recv), typedResponse(c.recv))
+		if attached(c.recv) {
+			r = withAttachment(r)
+		}
+	}
+	if !set {
+		return r
+	}
+	name := c.in.A.Var
+	if c.in.Name == "attachment" {
+		if name != "" && st[name] != nil && st[name].Inst == "express.response" {
+			st[name] = withAttachment(st[name])
+		}
+		if r.Inst == "express.response" {
+			r = withAttachment(r)
 		}
 		return r
 	}
-	if name := c.in.A.Var; name != "" && c.in.Name != "" && st[name] != nil && st[name].Inst == "express.response" {
+	if name != "" && st[name] != nil && st[name].Inst == "express.response" {
 		st[name] = withFlags(st[name], safe, !safe)
 	}
 	if r.Inst == "express.response" {
 		r = withFlags(r, safe, !safe)
 	}
 	return r
+}
+
+// attached reports a response sent as an attachment on every path.
+func attached(v *Value) bool {
+	fl := v.Fields[attachFlag]
+	return fl != nil && fl.C != nil
+}
+
+// withAttachment returns v marked as sent as an attachment.
+func withAttachment(v *Value) *Value {
+	if attached(v) {
+		return v
+	}
+	v = v.copy()
+	if v.Fields == nil {
+		v.Fields = map[string]*Value{}
+	}
+	v.Fields[attachFlag] = boolVal(true)
+	return v
 }
 
 // plainResponse reports a response marked as plain on every path: a mark
@@ -120,7 +152,7 @@ func withFlags(v *Value, plain, typed bool) *Value {
 // its content type, and whether the type is certainly one a browser does
 // not render as a page. A header name or a header object the engine cannot
 // read may set the type.
-func responseTypeCall(c *call) (set, safe bool) {
+func (f *fnRun) responseTypeCall(c *call) (set, safe bool) {
 	switch c.in.Name {
 	case "attachment":
 		return true, true
@@ -141,7 +173,7 @@ func responseTypeCall(c *call) (set, safe bool) {
 		}
 		if len(c.args) == 1 {
 			h := c.args[0]
-			if h.Inst != "dict" || h.Fields[spreadFlag] != nil {
+			if h.Inst != "dict" || !f.literalObject(c.in.Args[0]) {
 				return true, false
 			}
 			for k, v := range h.Fields {
@@ -152,6 +184,22 @@ func responseTypeCall(c *call) (set, safe bool) {
 		}
 	}
 	return false, false
+}
+
+// literalObject reports an object literal written in place with no spread
+// ({ "Content-Type": t } but not { ...headers }), so that every key it
+// holds is known.
+func (f *fnRun) literalObject(o ir.Operand) bool {
+	d := f.fn.Defs[o.Var]
+	if o.Var == "" || d == nil || d.Op != ir.Build || d.Name != "dict" {
+		return false
+	}
+	for _, k := range d.Keys2 {
+		if k.Const == nil {
+			return false
+		}
+	}
+	return true
 }
 
 // plainType reports a constant content type that a browser shows as data
@@ -196,7 +244,7 @@ func (f *fnRun) notHTML(s *taint.Sink, c *call, v *Value) bool {
 	if c.recv.Inst != "express.response" {
 		return jsonObject(v)
 	}
-	if plainResponse(c.recv) {
+	if plainResponse(c.recv) || attached(c.recv) {
 		return true
 	}
 	// Express chooses JSON or octet-stream only when no type was set.

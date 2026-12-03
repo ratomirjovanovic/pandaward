@@ -1104,11 +1104,6 @@ func (f *fnRun) build(in *ir.Instr, st State) *Value {
 				for fk, fv := range v.Fields {
 					r.Fields[fk] = fv
 				}
-				// { ...h } of an object the engine does not know: keys
-				// it cannot name may be in it.
-				if v.Inst != "dict" && f.javascript() {
-					r.Fields[spreadFlag] = empty
-				}
 			}
 			r = mix(r, v)
 		}

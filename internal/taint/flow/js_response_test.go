@@ -1,6 +1,7 @@
 package flow
 
 import (
+	"sort"
 	"strings"
 	"testing"
 )
@@ -114,6 +115,14 @@ func TestJSResponseNotText(t *testing.T) {
   res.type('json');
   res.set({ 'Cache-Control': 'no-store' });
   res.send(req.query.q);`,
+		"attachment then a type from a variable": `
+  res.attachment(req.params.file);
+  return res.set('Content-Type', req.query.t).send(Buffer.from(req.query.q, 'utf8'));`,
+		"attachment on one branch": `
+  if (req.query.dl) {
+    res.attachment('a.txt');
+  }
+  res.send(req.query.q); // xss`,
 		"lookup on a request value": `
   const v = req.query.items.findOne(1);
   res.send(v); // xss`,
@@ -153,9 +162,15 @@ export function C(props) {
 }
 export function D(props) {
   return <UI.Card {...props} />;
+}
+export function E({ as, ...props }) {
+  const Tag = as || 'td';
+  return <Tag {...props} />;
 }`
-	got := strings.Join(jsFlowsIn(t, "a.jsx", src), " ")
-	if got != "taint.js-xss:5 taint.js-xss:8" {
+	flows := jsFlowsIn(t, "a.jsx", src)
+	sort.Strings(flows)
+	got := strings.Join(flows, " ")
+	if got != "taint.js-xss:15 taint.js-xss:5 taint.js-xss:8" {
 		t.Errorf("got %q", got)
 	}
 }

@@ -78,7 +78,7 @@ func (f *fnRun) call(in *ir.Instr, st State) *Value {
 		f.weakSinks(c)
 		f.routeCall(c)
 		f.eventCall(c)
-		f.jsxSinks(c)
+		f.jsxSinks(c, st)
 	}
 	// app.route('/path') is a router: .get(handler) on it registers one.
 	if c.method == "route" && len(c.args) == 1 {
@@ -810,7 +810,7 @@ func (f *fnRun) propSinks(in *ir.Instr, base, v *Value) {
 
 // jsxSinks reports an attribute path of a JSX element (jsx(tag, attrs))
 // that is a sink, such as dangerouslySetInnerHTML.__html.
-func (f *fnRun) jsxSinks(c *call) {
+func (f *fnRun) jsxSinks(c *call, st State) {
 	if len(c.names) == 0 || len(c.args) < 2 || c.names[0] != "jsx" && !strings.HasSuffix(c.names[0], "createElement") {
 		return
 	}
@@ -830,7 +830,7 @@ func (f *fnRun) jsxSinks(c *call) {
 							v = n
 							continue
 						}
-						if jsxComponent(c) {
+						if jsxComponent(c, st) {
 							v = empty
 							break
 						}
@@ -850,13 +850,22 @@ func (f *fnRun) jsxSinks(c *call) {
 }
 
 // jsxComponent reports a JSX element whose tag is a component name
-// (<ListItem />, <UI.Card />) rather than a host element (<div />).
-func jsxComponent(c *call) bool {
+// (<ListItem />, <UI.Card />) rather than a host element (<div />). A tag
+// held in a local variable that is not a function (const Tag = as || "td")
+// may name a host element.
+func jsxComponent(c *call, st State) bool {
 	if c.names[0] != "jsx" || len(c.in.Args) == 0 || c.in.Args[0].Const == nil {
 		return false
 	}
 	tag := c.in.Args[0].Const.Val
-	return tag != "" && tag[0] >= 'A' && tag[0] <= 'Z'
+	if tag == "" || tag[0] < 'A' || tag[0] > 'Z' {
+		return false
+	}
+	head, _, _ := strings.Cut(tag, ".")
+	if v, ok := st[head]; ok && v != nil && v.Fn == nil && v.Q == "" {
+		return false
+	}
+	return true
 }
 
 // elementCallbacks are methods whose callback gets an element of the
