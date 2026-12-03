@@ -599,4 +599,7 @@ type Finding struct {
 	EndLine int
 	Steps   []Step
 	Library bool
+	// Matched marks a flow whose value equals a key a database lookup
+	// matched before the sink: a hypothesis of low severity.
+	Matched bool
 }
