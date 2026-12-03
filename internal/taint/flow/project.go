@@ -52,10 +52,13 @@ type Project struct {
 	order    []string
 	// Library makes the parameters of exported functions sources, for a
 	// published package (hypotheses).
-	Library  bool
-	handlers map[*ir.Function]bool
-	memo     map[string]callResult
-	active   map[*ir.Function]bool
+	Library bool
+	// NextRoots are the directories of Next.js applications in the
+	// project ("" for the root); see nextEntries.
+	NextRoots []string
+	handlers  map[*ir.Function]bool
+	memo      map[string]callResult
+	active    map[*ir.Function]bool
 	// invoked are the functions analyzed for a call (uncalled).
 	invoked map[*ir.Function]bool
 	depth   int
@@ -238,6 +241,7 @@ func (p *Project) analyze(r *run, before int) []taint.Finding {
 	for _, fn := range r.mod.Funcs {
 		r.root(fn)
 	}
+	p.nextEntries(r)
 	if p.Library {
 		p.exported(r)
 	}
