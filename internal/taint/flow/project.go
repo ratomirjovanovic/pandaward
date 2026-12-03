@@ -238,6 +238,7 @@ func (p *Project) analyze(r *run, before int) []taint.Finding {
 	for _, fn := range r.mod.Funcs {
 		r.root(fn)
 	}
+	p.nextEntries(r)
 	if p.Library {
 		p.exported(r)
 	}
