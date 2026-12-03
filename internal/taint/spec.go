@@ -90,6 +90,12 @@ type Spec struct {
 	// arguments: a row found by a key from the request is the database's
 	// data (Python).
 	Lookups []string
+	// NotText are calls whose result is an object, a list or bytes, never
+	// text: a method name (an ORM read such as findOne) counts on a receiver
+	// the request does not fill, a qualified name (Buffer.from) always.
+	// Written with Express res.send, such a value is sent as JSON or as
+	// application/octet-stream, not as HTML (JavaScript).
+	NotText []string
 	// sanitizer kinds by callee name and by method name
 	sanitizeCall   map[string]Kind
 	sanitizeMethod map[string]Kind
@@ -310,6 +316,7 @@ type specFile struct {
 	ShellFlags  []string          `yaml:"shell_flags"`
 	TextCalls   []string          `yaml:"text_calls"`
 	Lookups     []string          `yaml:"lookups"`
+	NotText     []string          `yaml:"not_text"`
 	Weak        Weak              `yaml:"weak"`
 	Supersedes  []string          `yaml:"supersedes"`
 	Pure        Pure              `yaml:"pure"`
@@ -387,7 +394,7 @@ func Parse(data []byte) (*Spec, error) {
 	if err := yaml.Unmarshal(data, &f); err != nil {
 		return nil, err
 	}
-	s := &Spec{Sources: f.Sources, Sinks: f.Sinks, Sanitizers: f.Sanitizers, Guards: f.Guards, Normalizers: f.Normalizers, Responses: f.Responses, Escapes: f.Escapes, URLParsers: f.URLParsers, ShellFlags: f.ShellFlags, TextCalls: f.TextCalls, Lookups: f.Lookups, Weak: f.Weak, Supersedes: f.Supersedes, Pure: f.Pure, Returns: f.Returns, Decoders: f.Decoders, sanitizeCall: map[string]Kind{}, sanitizeMethod: map[string]Kind{}}
+	s := &Spec{Sources: f.Sources, Sinks: f.Sinks, Sanitizers: f.Sanitizers, Guards: f.Guards, Normalizers: f.Normalizers, Responses: f.Responses, Escapes: f.Escapes, URLParsers: f.URLParsers, ShellFlags: f.ShellFlags, TextCalls: f.TextCalls, Lookups: f.Lookups, NotText: f.NotText, Weak: f.Weak, Supersedes: f.Supersedes, Pure: f.Pure, Returns: f.Returns, Decoders: f.Decoders, sanitizeCall: map[string]Kind{}, sanitizeMethod: map[string]Kind{}}
 	for _, g := range s.Guards {
 		for _, n := range g.KindsRaw {
 			k, ok := kindByName[n]

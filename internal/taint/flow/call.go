@@ -18,6 +18,7 @@ type call struct {
 	args   []*Value // positional
 	kw     map[string]*Value
 	all    []*Value // every argument, *x and **x included
+	proj   bool     // the callee is a function of the project
 }
 
 func (f *fnRun) resolve(in *ir.Instr, st State) *call {
@@ -126,6 +127,8 @@ func (f *fnRun) call(in *ir.Instr, st State) *Value {
 			}
 		}
 	}
+	r = f.notTextCall(c, r)
+	r = f.responseType(c, st, r)
 	// $(sel).find(x).closest(y): a jQuery method returns the selection,
 	// except the ones that read a value from it.
 	if c.recv.Inst == "jQuery" && in.Name != "" && !jqueryValues[in.Name] && !(in.Name == "html" && len(c.args) == 0) && r.Inst == "" {
@@ -214,6 +217,7 @@ func (f *fnRun) callResolved(c *call, st State) *Value {
 	}
 	if kinds == 0 {
 		if r, ok := f.project(c, st); ok {
+			c.proj = true
 			return r
 		}
 	}
@@ -658,7 +662,7 @@ func (f *fnRun) sinks(c *call, st State) {
 			vals = []*Value{c.args[t.t.Arg]}
 		}
 		for _, v := range vals {
-			if v.tainted(s.Kind) && !(s.TextOnly && v.Opaque) && !(s.Kind == taint.XSS && f.javascript() && jsonObject(v)) {
+			if v.tainted(s.Kind) && !(s.TextOnly && v.Opaque) && !f.notHTML(s, c, v) {
 				f.foundMatched(s, c.in.Pos, v.T, v.Matched&s.Kind == s.Kind)
 				break
 			}
@@ -817,11 +821,18 @@ func (f *fnRun) jsxSinks(c *call) {
 				next, ok := v.Fields[part]
 				if !ok {
 					// Not written as an attribute: only a spread
-					// ({...props}) can still carry it.
+					// ({...props}) can still carry it. A spread of
+					// unknown shape counts only on a host element
+					// (<div {...p} />): a component (<Item {...p} />)
+					// decides itself what it renders from its props.
 					if sp, ok := v.Fields["..."]; ok {
 						if n, ok := sp.Fields[part]; ok {
 							v = n
 							continue
+						}
+						if jsxComponent(c) {
+							v = empty
+							break
 						}
 						v = taintOf(sp)
 					} else {
@@ -836,6 +847,16 @@ func (f *fnRun) jsxSinks(c *call) {
 			}
 		}
 	}
+}
+
+// jsxComponent reports a JSX element whose tag is a component name
+// (<ListItem />, <UI.Card />) rather than a host element (<div />).
+func jsxComponent(c *call) bool {
+	if c.names[0] != "jsx" || len(c.in.Args) == 0 || c.in.Args[0].Const == nil {
+		return false
+	}
+	tag := c.in.Args[0].Const.Val
+	return tag != "" && tag[0] >= 'A' && tag[0] <= 'Z'
 }
 
 // elementCallbacks are methods whose callback gets an element of the

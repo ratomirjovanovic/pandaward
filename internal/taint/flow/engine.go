@@ -46,6 +46,7 @@ type Engine struct {
 	urlParsers   map[string]bool
 	textCalls    map[string]bool
 	lookups      map[string]bool
+	notText      map[string]bool
 	paramAnns    map[string]bool
 	weakAlgs     map[string][]weakAlg
 	props        map[string]string
@@ -68,7 +69,7 @@ type Engine struct {
 func New(spec *taint.Spec) *Engine {
 	e := &Engine{spec: spec, calls: map[string][]sinkTarget{}, methods: map[string][]sinkTarget{}, stores: map[string]*taint.Sink{},
 		srcAttrs: set(spec.Sources.Attributes), srcCalls: set(spec.Sources.Calls), params: set(spec.Sources.Params),
-		routes: set(spec.Sources.RouteDecorators), normalizers: set(spec.Normalizers), responses: set(spec.Responses.Calls), setters: map[string]bool{}, urlParsers: set(spec.URLParsers), textCalls: set(spec.TextCalls), lookups: set(spec.Lookups)}
+		routes: set(spec.Sources.RouteDecorators), normalizers: set(spec.Normalizers), responses: set(spec.Responses.Calls), setters: map[string]bool{}, urlParsers: set(spec.URLParsers), textCalls: set(spec.TextCalls), lookups: set(spec.Lookups), notText: set(spec.NotText)}
 	e.weak = newWeak(spec)
 	e.hypothetical = set(spec.Sources.Hypothetical)
 	e.reqNames, e.reqWeak, e.helperParams = set(spec.Sources.Request.Names), set(spec.Sources.Request.Weak), set(spec.Sources.HelperParams)
@@ -1102,6 +1103,11 @@ func (f *fnRun) build(in *ir.Instr, st State) *Value {
 			} else if k.IsZero() {
 				for fk, fv := range v.Fields {
 					r.Fields[fk] = fv
+				}
+				// { ...h } of an object the engine does not know: keys
+				// it cannot name may be in it.
+				if v.Inst != "dict" && f.javascript() {
+					r.Fields[spreadFlag] = empty
 				}
 			}
 			r = mix(r, v)
