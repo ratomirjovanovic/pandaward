@@ -213,6 +213,7 @@ func (a taintAdapter) javascript(ctx context.Context, c *Context, res *Result, p
 		return m, f.Lines
 	})
 	proj.Library = library
+	proj.NextRoots = nextRoots(c.Inv)
 	for _, p := range paths {
 		if ctx.Err() != nil {
 			return parseErrors, nil
@@ -353,6 +354,37 @@ func isLibrary(inv *inventory.Inventory) bool {
 	// Without main, npm loads index.js: a named, versioned package with
 	// one publishes it.
 	return pkg.Name != "" && pkg.Version != "" && inv.FileByPath("index.js") != nil
+}
+
+// nextRoots returns the directories ("" for the root) of the package.json
+// files that depend on Next.js: the files under them are a Next.js
+// application, whose pages, route handlers and server actions Next.js calls
+// with request data.
+func nextRoots(inv *inventory.Inventory) []string {
+	var roots []string
+	for _, f := range inv.Files {
+		if path.Base(f.Path) != "package.json" || strings.Contains(f.Path, "node_modules/") {
+			continue
+		}
+		var pkg struct {
+			Deps    map[string]string `json:"dependencies"`
+			DevDeps map[string]string `json:"devDependencies"`
+		}
+		if json.Unmarshal([]byte(strings.Join(f.Lines, "\n")), &pkg) != nil {
+			continue
+		}
+		if _, ok := pkg.Deps["next"]; !ok {
+			if _, ok := pkg.DevDeps["next"]; !ok {
+				continue
+			}
+		}
+		dir := path.Dir(f.Path)
+		if dir == "." {
+			dir = ""
+		}
+		roots = append(roots, dir)
+	}
+	return roots
 }
 
 // java runs the IR engine (#406) on the Java files as one project, with

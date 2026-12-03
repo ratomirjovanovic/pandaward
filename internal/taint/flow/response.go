@@ -241,6 +241,9 @@ func (f *fnRun) notHTML(s *taint.Sink, c *call, v *Value) bool {
 	if s.Kind != taint.XSS || !f.javascript() {
 		return false
 	}
+	if fetchResponse(c) {
+		return !htmlInit(c)
+	}
 	if c.recv.Inst != "express.response" {
 		return jsonObject(v)
 	}
@@ -252,4 +255,39 @@ func (f *fnRun) notHTML(s *taint.Sink, c *call, v *Value) bool {
 		return false
 	}
 	return jsonObject(v) || c.in.Name == "send" && (v.Inst == objectInst || v.Inst == "list" && v.Known)
+}
+
+// fetchResponse reports new Response(body, init) of the Fetch API, as a
+// Next.js route handler returns it.
+func fetchResponse(c *call) bool {
+	for _, n := range c.names {
+		if n == "Response" || n == "NextResponse" || n == "next/server.NextResponse" {
+			return true
+		}
+	}
+	return false
+}
+
+// htmlInit reports a Response init whose headers set a content type that
+// a browser may run as a page: HTML, XML or SVG, or a type that is not a
+// constant. Without one, a string body is sent as text/plain.
+func htmlInit(c *call) bool {
+	if len(c.args) < 2 {
+		return false
+	}
+	h := c.args[1].Fields["headers"]
+	if h == nil {
+		return false
+	}
+	for k, v := range h.Fields {
+		if !strings.EqualFold(k, "content-type") {
+			continue
+		}
+		if v.C == nil || v.T != nil {
+			return true
+		}
+		t := strings.ToLower(v.C.Val)
+		return strings.Contains(t, "html") || strings.Contains(t, "xml") || strings.Contains(t, "svg")
+	}
+	return false
 }

@@ -617,6 +617,14 @@ func (f *fnRun) sinks(c *call, st State) {
 	if method == "" && f.python() && c.in.Name != "" && c.recv.Inst == "" && !f.e.namedCall(c.names) {
 		method = c.in.Name
 	}
+	// A method of a class of the project (engine.execute(id) of
+	// class WorkflowEngine) is analyzed with its body: its name says
+	// nothing about what it does.
+	if method != "" && f.javascript() {
+		if cls := f.p.classes[c.recv.Inst]; cls != nil && f.p.method(cls, c.in.Name, 0) != nil {
+			method = ""
+		}
+	}
 	if method != "" {
 		recvName := f.receiverName(c.in)
 		for _, t := range f.e.methods[method] {
