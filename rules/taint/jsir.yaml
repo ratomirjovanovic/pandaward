@@ -332,6 +332,13 @@ text_calls: [decodeURIComponent, decodeURI, unescape, String, querystring.parse,
 
 decoders: [decodeURIComponent, decodeURI, unescape, Buffer.from, atob]
 
+# Calls that return an object, a list or bytes, never text: ORM reads
+# (Sequelize, Prisma, TypeORM, Mongoose) on a model the request does not
+# fill, Buffers, and a file read without an encoding. Express res.send sends
+# such a value as JSON or as application/octet-stream, not as HTML.
+not_text: [findOne, findAll, findByPk, findAndCountAll, findUnique, findUniqueOrThrow, findFirst, findFirstOrThrow, findMany, findOneBy, findOneByOrFail, findOneOrFail, findBy, findById,
+  Buffer.from, Buffer.concat, Buffer.alloc, fs.readFile, fs.readFileSync, fs/promises.readFile, fs.promises.readFile, node:fs.readFile, node:fs.readFileSync, node:fs/promises.readFile]
+
 guards:
   # Library checks that a path stays inside a directory.
   - kinds: [path]
