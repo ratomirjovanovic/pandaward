@@ -1,0 +1,30 @@
+{
+  "CVE": "GHSA-pm3x-9hh8-g745",
+  "state": "PUBLISHED",
+  "repository": "https://github.com/zitadel/zitadel.git",
+  "prePatch": {
+    "commit": "b95ebee0e7bd85260ce518fa7c67c568f0748060",
+    "weaknesses": [
+      {
+        "location": {
+          "file": "apps/login/src/app/(login)/idp/[provider]/account-not-found/page.tsx",
+          "line": 52
+        },
+        "explanation": "The postErrorRedirectUrl query parameter is used unchecked as the href of the Back to Login link, sending the user to an attacker-chosen site."
+      },
+      {
+        "location": {
+          "file": "apps/login/src/app/(login)/idp/[provider]/registration-failed/page.tsx",
+          "line": 52
+        },
+        "explanation": "The postErrorRedirectUrl query parameter is used unchecked as the href of the Back to Login link, sending the user to an attacker-chosen site."
+      }
+    ]
+  },
+  "postPatch": {
+    "commit": "77a320ec0ce7fa16c16d1ae334111f02a8e0a84d"
+  },
+  "CWEs": [
+    "CWE-601"
+  ]
+}

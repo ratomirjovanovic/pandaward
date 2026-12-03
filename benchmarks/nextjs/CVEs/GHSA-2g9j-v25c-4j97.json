@@ -1,0 +1,31 @@
+{
+  "CVE": "GHSA-2g9j-v25c-4j97",
+  "state": "PUBLISHED",
+  "repository": "https://github.com/lobehub/lobe-chat.git",
+  "prePatch": {
+    "commit": "475622a4b969a6ed9d08be56d0cf9a3325ba660c",
+    "weaknesses": [
+      {
+        "location": {
+          "file": "src/server/utils/tempFileManager.ts",
+          "line": 24
+        },
+        "explanation": "The user-controlled file name stored via the file.createFile tRPC procedure is joined to the temp directory without stripping ../ segments, allowing path traversal."
+      },
+      {
+        "location": {
+          "file": "src/server/utils/tempFileManager.ts",
+          "line": 27
+        },
+        "explanation": "writeFileSync writes attacker-supplied content to the traversed path built from the user-controlled file name, giving arbitrary file write."
+      }
+    ]
+  },
+  "postPatch": {
+    "commit": "b268f44f06bebcce7fddc6b9dfb9c2262daf2036"
+  },
+  "CWEs": [
+    "CWE-022",
+    "CWE-073"
+  ]
+}

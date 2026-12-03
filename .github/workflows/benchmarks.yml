@@ -16,6 +16,7 @@ on:
       - "internal/config/**"
       - "tools/owaspbench/**"
       - "tools/cvebench/**"
+      - "benchmarks/nextjs/**"
       - "tools/benchgate/**"
       - "tools/internal/**"
       - ".github/workflows/benchmarks.yml"
@@ -164,3 +165,67 @@ jobs:
         with:
           name: cve-benchmark
           path: cve.json
+
+  # The Next.js benchmark (benchmarks/nextjs, #638): real advisories of
+  # Next.js applications, measured with the same tool as the CVE benchmark.
+  # It runs on pull requests from a bench/ branch, weekly and on
+  # demand, in four shards; nextjs-merge joins them. No gate yet: the first
+  # measurements set the baseline.
+  nextjs:
+    if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'bench/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Install Semgrep and Opengrep
+        run: |
+          set -eu
+          bin="$RUNNER_TEMP/tools/bin"
+          mkdir -p "$bin"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 -o "$RUNNER_TEMP/opengrep" "https://github.com/opengrep/opengrep/releases/download/v${OPENGREP_VERSION}/opengrep_manylinux_x86"
+          echo "$OPENGREP_SHA256  $RUNNER_TEMP/opengrep" | sha256sum -c -
+          install -m 0755 "$RUNNER_TEMP/opengrep" "$bin/opengrep"
+          pipx install "semgrep==${SEMGREP_VERSION}"
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Next.js benchmark, shard ${{ matrix.shard }} of 4
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: go run ./tools/cvebench --bench benchmarks/nextjs --name "Next.js benchmark" --work "$RUNNER_TEMP/nextbench" --engine builtin,semgrep,opengrep,taint,semgrep-default --jobs 1 --shard "$SHARD/4" --json > "nextjs-shard-$SHARD.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nextjs-shard-${{ matrix.shard }}
+          path: nextjs-shard-*.json
+
+  nextjs-merge:
+    needs: nextjs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: nextjs-shard-*
+          path: shards
+          merge-multiple: true
+      - name: Merge the shards
+        run: |
+          go run ./tools/cvebench merge shards/nextjs-shard-*.json > nextjs.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: nextjs-benchmark
+          path: nextjs.json

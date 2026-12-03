@@ -1,0 +1,30 @@
+{
+  "CVE": "GHSA-vgj7-76cw-h6f8",
+  "state": "PUBLISHED",
+  "repository": "https://github.com/calcom/cal.com.git",
+  "prePatch": {
+    "commit": "0cb955cc0b8894cd6f99dcdfdd12e5b82ed56b1d",
+    "weaknesses": [
+      {
+        "location": {
+          "file": "apps/web/modules/bookings/views/bookings-single-view.tsx",
+          "line": 676
+        },
+        "explanation": "The event owner's booking question label is rendered through dangerouslySetInnerHTML on the public booking page."
+      },
+      {
+        "location": {
+          "file": "apps/web/modules/bookings/views/bookings-single-view.tsx",
+          "line": 677
+        },
+        "explanation": "The label is passed unsanitized as __html, so script in a booking question label runs for any viewer."
+      }
+    ]
+  },
+  "postPatch": {
+    "commit": "e61a0d808180bb341582db67ea99a9f505434f51"
+  },
+  "CWEs": [
+    "CWE-079"
+  ]
+}

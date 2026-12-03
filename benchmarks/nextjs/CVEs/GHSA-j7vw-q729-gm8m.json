@@ -1,0 +1,37 @@
+{
+  "CVE": "GHSA-j7vw-q729-gm8m",
+  "state": "PUBLISHED",
+  "repository": "https://github.com/Dokploy/dokploy.git",
+  "prePatch": {
+    "commit": "d73650694ec9a1540342532ead46c6c4c76f25cc",
+    "weaknesses": [
+      {
+        "location": {
+          "file": "apps/dokploy/server/api/routers/ai.ts",
+          "line": 162
+        },
+        "explanation": "The user-supplied apiUrl of ai.getModels is fetched server-side with plain fetch and no host or IP validation, allowing SSRF to internal addresses."
+      },
+      {
+        "location": {
+          "file": "apps/dokploy/server/api/routers/ai.ts",
+          "line": 90
+        },
+        "explanation": "For the ollama provider the user-supplied apiUrl is fetched server-side with plain fetch, enabling SSRF."
+      },
+      {
+        "location": {
+          "file": "apps/dokploy/server/api/routers/ai.ts",
+          "line": 93
+        },
+        "explanation": "For the gemini provider the user-supplied apiUrl is fetched server-side with plain fetch, enabling SSRF."
+      }
+    ]
+  },
+  "postPatch": {
+    "commit": "3c6d5f611389fdb0eeab9e13285ae3d6828800c0"
+  },
+  "CWEs": [
+    "CWE-918"
+  ]
+}
