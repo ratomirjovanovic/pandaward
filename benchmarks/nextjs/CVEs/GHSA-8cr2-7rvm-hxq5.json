@@ -1,0 +1,30 @@
+{
+  "CVE": "GHSA-8cr2-7rvm-hxq5",
+  "state": "PUBLISHED",
+  "repository": "https://github.com/zitadel/zitadel.git",
+  "prePatch": {
+    "commit": "fed1cd45d8a1b27c7c43d0de212e1c02a3b2eed3",
+    "weaknesses": [
+      {
+        "location": {
+          "file": "apps/login/src/lib/server/zitadel.ts",
+          "line": 947
+        },
+        "explanation": "startIdentityProviderFlow does not check that the success and failure URLs, built from client-supplied public host headers, point to a trusted host before starting the IdP flow."
+      },
+      {
+        "location": {
+          "file": "apps/login/src/lib/server/zitadel.ts",
+          "line": 960
+        },
+        "explanation": "The unchecked header-derived redirect URLs are sent to startIdentityProviderIntent, so the victim's browser returns the IdP result to an attacker host."
+      }
+    ]
+  },
+  "postPatch": {
+    "commit": "a51161a4b84ee8d1522c6ea334504148cf9fd93d"
+  },
+  "CWEs": [
+    "CWE-601"
+  ]
+}

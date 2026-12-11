@@ -68,6 +68,7 @@ func main() {
 	jobs := flag.Int("jobs", 2, "CVEs measured in parallel")
 	asJSON := flag.Bool("json", false, "print JSON instead of a table")
 	emitPath := flag.String("emit-findings", "", "also write every labelled finding (true, candidate false positive after the fix, unlabelled) as JSON lines to this file, the input of the Agent Safety Lab triage measurements")
+	name := flag.String("name", "OpenSSF CVE Benchmark", "name of the benchmark in the output; another set of cases in the same format (benchmarks/nextjs) names itself")
 	shardFlag := flag.String("shard", "", "measure one shard i/n of the CVEs, such as 0/8, for parallel jobs; combine with `cvebench merge`")
 	flag.Parse()
 	shard, shards, err := parseShard(*shardFlag)
@@ -106,7 +107,8 @@ func main() {
 		fmt.Fprintln(os.Stderr, "cvebench:", err)
 		os.Exit(1)
 	}
-	if out.BenchmarkCommit != PinnedCommit {
+	out.Benchmark = *name
+	if *name == "OpenSSF CVE Benchmark" && out.BenchmarkCommit != PinnedCommit {
 		fmt.Fprintf(os.Stderr, "warning: benchmark is at %q, published numbers refer to %s\n", out.BenchmarkCommit, PinnedCommit)
 	}
 	if *asJSON {

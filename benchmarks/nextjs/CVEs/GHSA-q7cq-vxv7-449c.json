@@ -1,0 +1,30 @@
+{
+  "CVE": "GHSA-q7cq-vxv7-449c",
+  "state": "PUBLISHED",
+  "repository": "https://github.com/Dokploy/dokploy.git",
+  "prePatch": {
+    "commit": "d73650694ec9a1540342532ead46c6c4c76f25cc",
+    "weaknesses": [
+      {
+        "location": {
+          "file": "apps/dokploy/server/api/routers/patch.ts",
+          "line": 201
+        },
+        "explanation": "The caller-supplied repoPath from the readRepoDirectories tRPC input is passed straight to readPatchRepoDirectory, which lists any git repository on the host because the path is never confined to the caller's patch repo."
+      },
+      {
+        "location": {
+          "file": "apps/dokploy/server/api/routers/patch.ts",
+          "line": 186
+        },
+        "explanation": "The repoPath input is accepted as an unrestricted z.string(), so no check confines it to the service's own patch repository directory."
+      }
+    ]
+  },
+  "postPatch": {
+    "commit": "3c6d5f611389fdb0eeab9e13285ae3d6828800c0"
+  },
+  "CWEs": [
+    "CWE-022"
+  ]
+}
