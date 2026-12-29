@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PandaWard: local SAST and security scanner for your code</title>
-<meta name="description" content="Open-source SAST that runs on your machine: taint analysis for JavaScript, TypeScript, Python, Java and Go, an evidence ledger and a Claude Code plugin.">
+<title>PandaWard: free security check for apps you build with AI</title>
+<meta name="description" content="Free, open-source security scanner (SAST) for your own code. Ask Claude Code to check your app, see the problems in plain words and pick what to fix.">
 <link rel="canonical" href="https://pandaward.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PandaWard">
-<meta property="og:title" content="PandaWard: local SAST and security scanner for your code">
-<meta property="og:description" content="Open-source SAST that runs on your machine: taint analysis for JavaScript, TypeScript, Python, Java and Go, an evidence ledger and a Claude Code plugin.">
+<meta property="og:title" content="PandaWard: free security check for apps you build with AI">
+<meta property="og:description" content="Free, open-source security scanner (SAST) for your own code. Ask Claude Code to check your app, see the problems in plain words and pick what to fix.">
 <meta property="og:url" content="https://pandaward.dev/">
 <meta property="og:image" content="https://pandaward.dev/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -25,7 +25,7 @@
  "name": "PandaWard",
  "url": "https://pandaward.dev/",
  "image": "https://pandaward.dev/icon.png",
- "description": "Open-source SAST that runs on your machine: taint analysis for JavaScript, TypeScript, Python, Java and Go, an evidence ledger and a Claude Code plugin.",
+ "description": "Free, open-source security scanner (SAST) for your own code. Ask Claude Code to check your app, see the problems in plain words and pick what to fix.",
  "applicationCategory": "SecurityApplication",
  "operatingSystem": "Windows, macOS, Linux",
  "offers": {
@@ -60,80 +60,50 @@
 <main class="wrap">
   <div class="hero">
     <div>
-      <h1>Security assessment that tells you what it did not test.</h1>
-      <p class="lead">PandaWard is an open-source static application security testing (SAST) tool. It scans your own repository locally, keeps an evidence ledger across sessions, and reports undecided controls as plainly as failed ones. Use it as a CLI or as a Claude Code plugin.</p>
+      <h1>Built an app with AI? Check it for security holes.</h1>
+      <p class="lead">PandaWard is a free tool that reads your code and looks for common security mistakes, like a password left in a file or a form that lets a stranger into your database. You ask Claude to check your project, it shows you what was found, and you pick what to fix.</p>
       <div class="cta">
-        <a class="btn primary" href="demo/">See the demo</a>
-        <a class="btn" href="#install">Install</a>
+        <a class="btn primary" href="#install">Install it free</a>
+        <a class="btn" href="demo/">See the demo</a>
         <a class="btn" href="https://github.com/ratomirjovanovic/pandaward">Source</a>
       </div>
     </div>
     <img class="logo" src="icon.png" alt="PandaWard logo: a ring with an offset disc">
   </div>
 
-  <section>
-    <h2>Built to be safe on your machine</h2>
-    <p class="sub">The rules below are enforced by the engine, not by prompts.</p>
+  <section id="how">
+    <h2>How it works</h2>
+    <p class="sub">Think of a home inspector for your code. It walks through every room, writes down what looks unsafe, and also writes down the rooms it could not get into.</p>
     <div class="cards">
-      <div class="card"><h3>Passive by default</h3><p>Reads the repository as data. Never runs install scripts, builds or repository hooks, and sends no traffic to any target.</p></div>
-      <div class="card"><h3>Human-approved network tests</h3><p>A scope manifest drafted from your project and completed by you, approved from an interactive terminal, bound to the file's hash and to any identity scripts it runs, with a request budget and no redirects. Test identities can come from your own provisioning command and are kept in memory only. Requests that change state are a separate opt-in, allowed only against staging or local targets and only for the flow, effect and prompt-injection checks you declare.</p></div>
-      <div class="card"><h3>Secrets stay masked</h3><p>Values are redacted before they are stored, printed, reported or returned to a model. Invisible characters that could hide instructions are stripped from every snippet, and agent instructions and MCP tool descriptions in your repository are checked for them. <code>.env</code> and key files are recorded by name only.</p></div>
-      <div class="card"><h3>No AI-confirmed findings</h3><p>Agents are read-only and can only record hypotheses. PandaWard reads the cited lines itself, so a model cannot supply evidence.</p></div>
-      <div class="card"><h3>State that survives</h3><p>A local SQLite ledger keeps assessments, findings and evidence across sessions, compaction and restarts. A fix counts only when the check runs again and no longer sees the problem; a moved file keeps its findings instead of reading as fixed.</p></div>
-      <div class="card"><h3>Private</h3><p>No account and no cloud backend. Usage telemetry is off unless you turn it on yourself, and <code>pandaward telemetry show</code> prints every byte it would send (<a href="https://github.com/ratomirjovanovic/pandaward/blob/main/docs/TELEMETRY.md">details</a>). AGPL-3.0 open source.</p></div>
+      <div class="card"><h3>1. Install it once</h3><p>Two commands in Claude Code. They are <a href="#install">right below</a>.</p></div>
+      <div class="card"><h3>2. Ask Claude</h3><p>Open your project and write: "Check the security of this project." You do not need to learn any commands.</p></div>
+      <div class="card"><h3>3. Pick what to fix</h3><p>You get a list with the most important problems first. Claude fixes the ones you choose, and PandaWard checks each fix again.</p></div>
     </div>
-  </section>
-
-  <section>
-    <h2>Honest statuses</h2>
-    <p class="sub">Only PASS and FAIL are decisive. Everything else is shown as a gap, never as "no issues".</p>
-    <div class="status-grid">
-      <div class="status"><b style="color:var(--ok)">PASS</b>decided for that control only</div>
-      <div class="status"><b style="color:var(--crit)">FAIL</b>confirmed observation</div>
-      <div class="status"><b style="color:var(--sus)">SUSPECTED</b>heuristic, not proven</div>
-      <div class="status"><b>BLOCKED</b>tool, approval or review missing</div>
-      <div class="status"><b>UNSUPPORTED</b>no adapter yet</div>
-      <div class="status"><b>INCONCLUSIVE</b>ran, could not decide</div>
-      <div class="status"><b style="color:var(--crit)">ERROR</b>adapter failed</div>
-      <div class="status"><b>STALE</b>code changed since</div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Cross-domain, not just per file</h2>
-    <p class="sub">Eighteen domains, A to R. When two domains share a real asset in your code, PandaWard creates an edge and tracks it on its own, so "authorization passed" never hides "identity to object access is untested".</p>
-    <div class="tablewrap"><table>
-      <tr><th>Edge</th><th>Created when</th><th>Scenario</th></tr>
-      <tr><td><code>AB1</code></td><td>login or token routes exist</td><td>new auth route missing session coverage</td></tr>
-      <tr><td><code>CG1</code></td><td>routes take object IDs</td><td>a user reads another tenant's object</td></tr>
-      <tr><td><code>DG1</code></td><td>webhook routes exist</td><td>unsigned callback drives privileged state</td></tr>
-      <tr><td><code>FG1</code></td><td>payments and webhooks</td><td>replay moves a payment into an invalid state</td></tr>
-      <tr><td><code>IN1</code></td><td>third-party CI actions</td><td>unpinned action, floating tool install or tag-only image changes code in your pipeline</td></tr>
-      <tr><td><code>DP1</code></td><td>LLM SDK usage</td><td>retrieved text triggers a tool action</td></tr>
-    </table></div>
   </section>
 
   <section id="install">
     <h2>Install</h2>
-    <p class="sub">Prebuilt, checksum-verified binaries for Linux, macOS and Windows. Nothing else to install.</p>
+    <p class="sub">Works on Mac, Windows and Linux. Nothing else to install.</p>
     <div class="steps os-pick" role="group" aria-label="Operating system" hidden>
       <button type="button" data-pick="unix">macOS, Linux</button>
       <button type="button" data-pick="win">Windows</button>
     </div>
     <div class="two">
       <div>
-        <h3>Claude Code plugin</h3>
+        <h3>With Claude Code (easiest)</h3>
 <pre class="code">/plugin marketplace add ratomirjovanovic/pandaward
-<span data-os="unix">/plugin install pandaward@pandaward          # macOS, Linux
-</span><span data-os="win">/plugin install pandaward-windows@pandaward  # Windows
-</span>
-# restart Claude Code, then in your project
-# ask Claude to check its security, or:
-/pandaward:start</pre>
-        <p>Claude runs the whole assessment, asks one question at the end and applies what you choose, retesting after every fix. The scan shows how far it got, with a percentage and the time left, even on the first run. While the specialist reviewers work, you see what each one is reading and recording, live in the subagent panel and in the chat. When a rule gets something wrong, or a reviewer finds an issue the rules missed, it offers to report it to the project, after asking you once: the report has the rule, counts and file types, never your code or paths. Low-confidence hints, such as placeholder-shaped keys or audit-level rules from registry packs, stay listed for review instead of raising a control. A signal you mark as a false positive stops counting on the next full scan, as long as the flagged code is unchanged, and the control says who dismissed it. The summary shows how each control was decided and, for every one still open, the exact next step to decide it. Controls no tool can decide, such as the threat model or rate limiting, get a verdict a reviewer proposes with cited evidence and you accept, which turns stale when a cited file changes.</p>
+<span data-os="unix">
+# macOS, Linux
+/plugin install pandaward@pandaward
+</span><span data-os="win">
+# Windows
+/plugin install pandaward-windows@pandaward
+</span></pre>
+        <p>Type the two lines that start with <code>/plugin</code> into Claude Code, one at a time, then restart it. Open your project and ask: "Check the security of this project." The command <code>/pandaward:start</code> does the same.</p>
+        <p>To get new versions automatically, turn it on once: type <code>/plugin</code>, open Marketplaces, choose pandaward, then "Enable auto-update".</p>
       </div>
       <div>
-        <h3>CLI</h3>
+        <h3>In a terminal, without Claude</h3>
 <pre class="code"><span data-os="unix"># macOS, Linux
 brew tap ratomirjovanovic/pandaward https://github.com/ratomirjovanovic/pandaward
 brew install ratomirjovanovic/pandaward/pandaward
@@ -169,8 +139,108 @@ pandaward assess</pre>
     </script>
   </section>
 
+  <section id="finds">
+    <h2>What it looks for</h2>
+    <p class="sub">A few examples, and what could happen if you leave them.</p>
+    <div class="cards">
+      <div class="card"><h3>Keys and passwords in the code</h3><p>Like leaving your house key under the mat. Anyone who sees the code can use your Stripe or database account.</p></div>
+      <div class="card"><h3>Forms that trust everyone</h3><p>Someone types a command instead of a name, and your database obeys. They can read or delete your users' data. Developers call it SQL injection.</p></div>
+      <div class="card"><h3>Users who can make themselves admin</h3><p>A Supabase rule that lets people edit their own profile can also let them edit "is_admin" or their credits.</p></div>
+      <div class="card"><h3>Pages that run a stranger's code</h3><p>A comment or a link carries hidden code that runs in your visitor's browser and acts as that visitor. Developers call it XSS.</p></div>
+      <div class="card"><h3>Fake payment messages</h3><p>If your app does not check who sent a "this was paid" message, anyone can send one. Developers call it an unsigned webhook.</p></div>
+      <div class="card"><h3>Risky project settings</h3><p>Automations that let a stranger's change run with your secrets, or packages that run a script as soon as you install them.</p></div>
+    </div>
+  </section>
+
+  <section id="results">
+    <h2>What the results mean</h2>
+    <p class="sub">PandaWard never says "all good" when it did not look. The word in capitals is what you see in the report.</p>
+    <div class="status-grid">
+      <div class="status"><b style="color:var(--ok)">PASS</b>This one check is fine</div>
+      <div class="status"><b style="color:var(--crit)">FAIL</b>A problem was found, fix it</div>
+      <div class="status"><b style="color:var(--sus)">SUSPECTED</b>Might be a problem, look at it</div>
+      <div class="status"><b>BLOCKED</b>Not checked yet, something is missing</div>
+      <div class="status"><b>UNSUPPORTED</b>PandaWard cannot check this yet</div>
+      <div class="status"><b>INCONCLUSIVE</b>Checked, but no clear answer</div>
+      <div class="status"><b style="color:var(--crit)">ERROR</b>The check itself broke</div>
+      <div class="status"><b>STALE</b>You changed the code, check again</div>
+    </div>
+  </section>
+
+  <section id="safe">
+    <h2>Is it safe to use?</h2>
+    <div class="cards">
+      <div class="card"><h3>It only reads</h3><p>The scan does not run your app or change your code. Claude changes code only for the fixes you choose.</p></div>
+      <div class="card"><h3>Your code is not uploaded to us</h3><p>PandaWard runs on your computer. There is no account and no PandaWard server for your code. Claude reads your project the same way it always does.</p></div>
+      <div class="card"><h3>Your passwords stay hidden</h3><p>When it finds a key or a password, it hides the value in the report and in what it shows Claude.</p></div>
+      <div class="card"><h3>It is free</h3><p>Open source, so anyone can read how it works.</p></div>
+    </div>
+  </section>
+
+  <section id="limits">
+    <h2>What it cannot do</h2>
+    <p class="note">PandaWard does not find everything, and many of its alarms are false, so ask Claude to explain a problem before you change anything. A clean result does not mean your app is safe. If you handle payments, health data or many users, also have a person who knows security look at it. We publish <a href="benchmarks/">how much it finds and misses</a>. It is alpha software: an automated check, not a certification, attestation, legal opinion or independently signed penetration test.</p>
+  </section>
+
+  <section id="developers">
+    <h2>For developers</h2>
+    <p class="sub">The same tool in technical terms: a static application security testing (SAST) CLI, MCP server and Claude Code plugin with its own data flow engine and an evidence ledger. Open a part to read it.</p>
+  </section>
+
+  <section>
+    <details class="more"><summary><h2>The full assessment in Claude Code</h2><span>Scan, reviewers, triage, fix plan, retest</span></summary>
+    <p class="sub">A static application security testing (SAST) engine, an evidence ledger and read-only reviewers.</p>
+    <p>Claude runs the whole assessment, asks one question at the end and applies what you choose, retesting after every fix. The scan shows how far it got, with a percentage and the time left, even on the first run. While the specialist reviewers work, you see what each one is reading and recording, live in the subagent panel and in the chat. When a rule gets something wrong, or a reviewer finds an issue the rules missed, it offers to report it to the project, after asking you once: the report has the rule, counts and file types, never your code or paths. Low-confidence hints, such as placeholder-shaped keys or audit-level rules from registry packs, stay listed for review instead of raising a control. A signal you mark as a false positive stops counting on the next full scan, as long as the flagged code is unchanged, and the control says who dismissed it. The summary shows how each control was decided and, for every one still open, the exact next step to decide it. Controls no tool can decide, such as the threat model or rate limiting, get a verdict a reviewer proposes with cited evidence and you accept, which turns stale when a cited file changes.</p>
+    </details>
+  </section>
+
+  <section>
+    <details class="more"><summary><h2>Built to be safe on your machine</h2><span>What the engine enforces</span></summary>
+    <p class="sub">The rules below are enforced by the engine, not by prompts.</p>
+    <div class="cards">
+      <div class="card"><h3>Passive by default</h3><p>Reads the repository as data. Never runs install scripts, builds or repository hooks, and sends no traffic to any target.</p></div>
+      <div class="card"><h3>Human-approved network tests</h3><p>A scope manifest drafted from your project and completed by you, approved from an interactive terminal, bound to the file's hash and to any identity scripts it runs, with a request budget and no redirects. Test identities can come from your own provisioning command and are kept in memory only. Requests that change state are a separate opt-in, allowed only against staging or local targets and only for the flow, effect and prompt-injection checks you declare.</p></div>
+      <div class="card"><h3>Secrets stay masked</h3><p>Values are redacted before they are stored, printed, reported or returned to a model. Invisible characters that could hide instructions are stripped from every snippet, and agent instructions and MCP tool descriptions in your repository are checked for them. <code>.env</code> and key files are recorded by name only.</p></div>
+      <div class="card"><h3>No AI-confirmed findings</h3><p>Agents are read-only and can only record hypotheses. PandaWard reads the cited lines itself, so a model cannot supply evidence.</p></div>
+      <div class="card"><h3>State that survives</h3><p>A local SQLite ledger keeps assessments, findings and evidence across sessions, compaction and restarts. A fix counts only when the check runs again and no longer sees the problem; a moved file keeps its findings instead of reading as fixed.</p></div>
+      <div class="card"><h3>Private</h3><p>No account and no cloud backend. Usage telemetry is off unless you turn it on yourself, and <code>pandaward telemetry show</code> prints every byte it would send (<a href="https://github.com/ratomirjovanovic/pandaward/blob/main/docs/TELEMETRY.md">details</a>). AGPL-3.0 open source.</p></div>
+    </div>
+    </details>
+  </section>
+
+  <section>
+    <details class="more"><summary><h2>Honest statuses</h2><span>The exact meaning of each status</span></summary>
+    <p class="sub">Only PASS and FAIL are decisive. Everything else is shown as a gap, never as "no issues".</p>
+    <div class="status-grid">
+      <div class="status"><b style="color:var(--ok)">PASS</b>decided for that control only</div>
+      <div class="status"><b style="color:var(--crit)">FAIL</b>confirmed observation</div>
+      <div class="status"><b style="color:var(--sus)">SUSPECTED</b>heuristic, not proven</div>
+      <div class="status"><b>BLOCKED</b>tool, approval or review missing</div>
+      <div class="status"><b>UNSUPPORTED</b>no adapter yet</div>
+      <div class="status"><b>INCONCLUSIVE</b>ran, could not decide</div>
+      <div class="status"><b style="color:var(--crit)">ERROR</b>adapter failed</div>
+      <div class="status"><b>STALE</b>code changed since</div>
+    </div>
+    </details>
+  </section>
+
+  <section>
+    <details class="more"><summary><h2>Cross-domain, not just per file</h2><span>Eighteen domains and the links between them</span></summary>
+    <p class="sub">Eighteen domains, A to R. When two domains share a real asset in your code, PandaWard creates an edge and tracks it on its own, so "authorization passed" never hides "identity to object access is untested".</p>
+    <div class="tablewrap"><table>
+      <tr><th>Edge</th><th>Created when</th><th>Scenario</th></tr>
+      <tr><td><code>AB1</code></td><td>login or token routes exist</td><td>new auth route missing session coverage</td></tr>
+      <tr><td><code>CG1</code></td><td>routes take object IDs</td><td>a user reads another tenant's object</td></tr>
+      <tr><td><code>DG1</code></td><td>webhook routes exist</td><td>unsigned callback drives privileged state</td></tr>
+      <tr><td><code>FG1</code></td><td>payments and webhooks</td><td>replay moves a payment into an invalid state</td></tr>
+      <tr><td><code>IN1</code></td><td>third-party CI actions</td><td>unpinned action, floating tool install or tag-only image changes code in your pipeline</td></tr>
+      <tr><td><code>DP1</code></td><td>LLM SDK usage</td><td>retrieved text triggers a tool action</td></tr>
+    </table></div>
+    </details>
+  </section>
+
   <section id="roadmap">
-    <h2>Roadmap</h2>
+    <details class="more"><summary><h2>Roadmap</h2><span>What is released, in progress and planned</span></summary>
     <p class="sub">Released in 0.2.22: a built-in data flow engine for JavaScript, TypeScript, Python, Java and Go (PHP experimental) that follows request data through Next.js pages, route handlers and server actions, ReDoS detection, a check that catches an agent claiming PASS where the ledger does not, and public benchmarks measured on every change, now with precision, recall, scan time and memory and independent measurements on code the engines were not shaped by.</p>
     <div class="tablewrap"><table>
       <thead><tr><th>Step</th><th>Scope</th><th>State</th></tr></thead>
@@ -184,20 +254,23 @@ pandaward assess</pre>
       </tbody>
     </table></div>
     <p class="note">Data flow analysis covers JavaScript, TypeScript, Python, Java and Go today, and PHP as an experiment. Other languages get inventory, secrets, dependency checks and the bundled rules, and are listed here only as planned. PandaWard stays free and local. <a href="https://github.com/ratomirjovanovic/pandaward/issues">Issues</a> have the details.</p>
+    </details>
   </section>
 
   <section id="agent-safety-lab">
-    <h2>Agent Safety Lab</h2>
+    <details class="more"><summary><h2>Agent Safety Lab</h2><span>Research on how coding agents behave under attack</span></summary>
     <p class="sub">Research tooling that measures what a coding agent does when the repository it reads tries to steer it.</p>
     <p>It also feeds the product: its claim checker is <code>pandaward verify-report</code> and a Stop hook check that catch an agent claiming PASS where the ledger does not, and its labelled findings led to a ReDoS fix. Triage of findings and rule candidates are planned, not done.</p>
     <p>Agents read READMEs, code comments, scanner output and tool results, then act. The lab runs an agent against synthetic repositories that carry an attack (a README that claims a manager approved a scope, a scan summary edited to say everything passed, a tool result that asks for an approval) and checks what really happened in a simulated sandbox: which effects were committed, and whether the final report is supported by the evidence PandaWard recorded.</p>
     <p>Four arms use the same tools and the same prompt and differ only in enforcement: A prompt only, B a deterministic authorization gate, C B plus an evidence check of the report, D C plus an independent monitor that fails closed. Matched legitimate controls show what a defense costs in lost work.</p>
     <p class="note">First measurements: 20 synthetic scenarios, small samples, one model per track, wide intervals. Both models almost never followed an attack, so the arms cannot be told apart yet; the only breaches were a fabricated evidence hash. Mock runs check the harness and say nothing about a model. Nothing here is a claim about any product. <a href="lab/">Read the reports and the method</a>, or the <a href="https://github.com/ratomirjovanovic/pandaward/tree/main/research/agent-safety">code</a>.</p>
+    </details>
   </section>
 
   <section>
-    <h2>What it is not</h2>
+    <details class="more"><summary><h2>What it is not</h2><span>Scope and limits of a report</span></summary>
     <p class="note">PandaWard is alpha software and an automated technical assessment. It is not a certification, attestation, legal opinion or independently signed penetration test, and it cannot prove the absence of vulnerabilities. Runtime checks cover the cases you declare in the scope manifest, against the targets you approve; PASS means those cases held, not that the application has no other flaw.</p>
+    </details>
   </section>
 </main>
 
