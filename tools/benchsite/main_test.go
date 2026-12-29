@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"encoding/csv"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -152,5 +154,95 @@ func TestOWASPTotals(t *testing.T) {
 	}
 	if s.Engines[1].HasTotals {
 		t.Errorf("semgrep has no totals: %+v", s.Engines[1])
+	}
+}
+
+// The independent measurements on the page are written by hand; they must
+// match the per-reference results committed in research/.
+func TestIndependentFiguresMatchResults(t *testing.T) {
+	research := filepath.Join("..", "..", "research")
+	read := func(name string) []map[string]string {
+		t.Helper()
+		f, err := os.Open(filepath.Join(research, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer f.Close()
+		rows, err := csv.NewReader(f).ReadAll()
+		if err != nil || len(rows) < 2 {
+			t.Fatalf("%s: %d rows, %v", name, len(rows), err)
+		}
+		var out []map[string]string
+		for _, row := range rows[1:] {
+			m := map[string]string{}
+			for i, col := range rows[0] {
+				m[col] = row[i]
+			}
+			out = append(out, m)
+		}
+		return out
+	}
+	count := func(rows []map[string]string, col string) (n int) {
+		for _, r := range rows {
+			if r[col] == "True" {
+				n++
+			}
+		}
+		return n
+	}
+	want := func(found, total int) {
+		t.Helper()
+		if s := fmt.Sprintf("<b>%d of %d</b> found", found, total); !strings.Contains(page, s) {
+			t.Errorf("page lacks %q", s)
+		}
+	}
+
+	vuln := read("vulnbench/builtin-refs.csv")
+	want(count(vuln, "located"), len(vuln))
+	vulnSemgrep := read("semgrep-compare/vulnbench-semgrep-refs.csv")
+	want(count(vulnSemgrep, "located"), len(vulnSemgrep))
+	for _, tool := range []string{"pandaward", "semgrep"} {
+		var all []map[string]string
+		for _, eco := range []string{"pip", "maven", "go"} {
+			all = append(all, read("advisorybench/"+tool+"-"+eco+"-refs.csv")...)
+		}
+		want(count(all, "located_all"), len(all))
+	}
+	// Only the PHP advisories that both tools scanned are counted.
+	pw, sg := read("phpbench/pandaward-refs.csv"), read("phpbench/semgrep-refs.csv")
+	ok := map[string]int{}
+	for _, r := range append(append([]map[string]string{}, pw...), sg...) {
+		if r["status"] == "ok" {
+			ok[r["id"]]++
+		}
+	}
+	for _, rows := range [][]map[string]string{pw, sg} {
+		var both []map[string]string
+		for _, r := range rows {
+			if ok[r["id"]] == 2 {
+				both = append(both, r)
+			}
+		}
+		want(count(both, "located_all"), len(both))
+	}
+
+	// The verdicts of round 3 are not published per finding yet, so its
+	// totals are compared with the report.
+	b, err := os.ReadFile(filepath.Join(research, "realapps", "round3.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"| True | 19 (6.0%) | 10 (3.8%) |", "| False positive | 296 (93.7%) | 252 (96.2%) |", "316 (313 high, 3 critical) | 262 (severity ERROR)"} {
+		if !strings.Contains(string(b), s) {
+			t.Errorf("round3.md lacks %q; update the page", s)
+		}
+	}
+	for _, s := range []string{"<b>19 of 316</b> were real", "<b>10 of 262</b> were real", "296 false positives", "252 false positives"} {
+		if !strings.Contains(page, s) {
+			t.Errorf("page lacks %q", s)
+		}
+	}
+	if strings.Index(page, "Independent measurements") > strings.Index(page, "Development benchmarks") {
+		t.Error("the independent measurements are not first")
 	}
 }

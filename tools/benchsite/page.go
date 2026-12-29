@@ -6,12 +6,12 @@ const page = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PandaWard benchmarks: SAST results on OWASP and real CVEs</title>
-<meta name="description" content="PandaWard's measured detection on the OWASP Benchmarks for Java and Python and on real JavaScript CVEs, per release, with commands to reproduce every number.">
+<meta name="description" content="What PandaWard finds and misses: independent results on real code first, then the OWASP and CVE suites it is developed against, with commands to reproduce them.">
 <link rel="canonical" href="https://pandaward.dev/benchmarks/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PandaWard">
 <meta property="og:title" content="PandaWard benchmarks: SAST results on OWASP and real CVEs">
-<meta property="og:description" content="PandaWard's measured detection on the OWASP Benchmarks for Java and Python and on real JavaScript CVEs, per release, with commands to reproduce every number.">
+<meta property="og:description" content="What PandaWard finds and misses: independent results on real code first, then the OWASP and CVE suites it is developed against, with commands to reproduce them.">
 <meta property="og:url" content="https://pandaward.dev/benchmarks/">
 <meta property="og:image" content="https://pandaward.dev/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -35,14 +35,32 @@ const page = `<!doctype html>
 <main class="wrap">
   <section>
     <h1>Benchmarks</h1>
-    <p class="sub">What PandaWard finds on public, labelled test suites it did not write, measured the same way for every release. These are baselines, not claims: the <a href="https://github.com/ratomirjovanovic/pandaward/blob/main/docs/BENCHMARKS.md">method and interpretation</a> say what each number measures and where PandaWard is still weak, such as the single-line heuristics, which score near zero on Java and Python where the taint engine does the work, and the JavaScript CVEs it still misses. No other product is compared here, because none was run with the same suites, versions and configuration.</p>
+    <p class="sub">What PandaWard finds, and what it misses. There are two kinds of result here and they answer different questions. The independent measurements below ran on code the engines were not tuned on: they are the ones to read for how PandaWard does on real projects. The OWASP and CVE suites further down are development benchmarks: PandaWard is improved against them, so they show progress and catch regressions, and a score of 1.000 there does not mean that every vulnerability is found.</p>
+  </section>
+
+  <section>
+    <h2>Independent measurements on real code</h2>
+    <p class="sub">Including the low ones. Each was run once with the built-in engines only, on the version of its date, and is not repeated for every release. The interval is the 95% interval.</p>
+    <div class="tablewrap"><table>
+      <tr><th>What was scanned</th><th>Measured</th><th class="num">PandaWard</th><th class="num">Semgrep, public rules</th></tr>
+      <tr><td class="name">Known vulnerabilities in 20 applications (<a href="https://github.com/ratomirjovanovic/pandaward/blob/main/research/vulnbench/RESULTS.md">Snyk VulnBench 2.0</a>)</td><td>2026-11-18</td><td class="num"><b>55 of 108</b> found<br><small>51%, 42% to 60%</small></td><td class="num"><b>41 of 108</b> found<br><small>38%, 29% to 47%, <a href="https://github.com/ratomirjovanovic/pandaward/blob/main/research/semgrep-compare/RESULTS.md">separate run</a></small></td></tr>
+      <tr><td class="name">Published advisories in Python, Java and Go projects (<a href="https://github.com/ratomirjovanovic/pandaward/blob/main/research/advisorybench/RESULTS.md">GitHub Advisory fixes</a>)</td><td>2026-11-20</td><td class="num"><b>7 of 90</b> found<br><small>8%, 4% to 15%</small></td><td class="num"><b>16 of 90</b> found<br><small>18%, 11% to 27%</small></td></tr>
+      <tr><td class="name">Published advisories in PHP projects (<a href="https://github.com/ratomirjovanovic/pandaward/blob/main/research/phpbench/RESULTS.md">GitHub Advisory fixes</a>)</td><td>2026-11</td><td class="num"><b>12 of 91</b> found<br><small>13%, 8% to 22%</small></td><td class="num"><b>8 of 91</b> found<br><small>9%, 5% to 16%</small></td></tr>
+      <tr><td class="name">High and critical findings in 16 ordinary applications (<a href="https://github.com/ratomirjovanovic/pandaward/blob/main/research/realapps/round3.md">round 3</a>)</td><td>2026-12-02</td><td class="num"><b>19 of 316</b> were real<br><small>296 false positives, 1 unclear</small></td><td class="num"><b>10 of 262</b> were real<br><small>252 false positives</small></td></tr>
+    </table></div>
+    <p class="note">In short: PandaWard finds about half of the known flaws in applications like those of VulnBench and few of the vulnerabilities published for ordinary projects, and most of its high findings on ordinary code are false alarms. Read a finding before you act on it, and do not read a clean scan as proof that there is nothing to find. Found means a finding within a few lines of the known flaw; false positives are the verdicts of language-model reviewers with spot checks. VulnBench was used for development after this run, so later numbers on it are not independent. Each report has the method and its limits; earlier rounds of the application scan are in <a href="https://github.com/ratomirjovanovic/pandaward/tree/main/research/realapps">research/realapps</a>.</p>
+  </section>
+
+  <section>
+    <h2>Development benchmarks</h2>
+    <p class="sub">Public, labelled suites that PandaWard's authors did not write, but that its engines and rules were developed against. They are measured the same way for every release, and the <a href="https://github.com/ratomirjovanovic/pandaward/blob/main/docs/BENCHMARKS.md">method</a> says what each number means. Rows named "PandaWard's rules" run our own rule files on Semgrep or Opengrep: they compare engines and say nothing about those products as you would install them. Rows named "default rules" do that, where they were measured.</p>
     <p class="sub">Latest: <b>{{.Latest.Label}}</b>, {{.Latest.Date}} (<a href="{{.Latest.URL}}">source</a>). Score = true positive rate minus false positive rate per category (Youden's index): 0 is no better than not running the tool, 1 is perfect.</p>
   </section>
 
   {{range .Latest.Suites}}
   <section>
     <h2>{{.Title}}</h2>
-    <p class="sub">Benchmark commit <code>{{short .Commit}}</code>{{if .Asset}}, <a href="{{.Asset}}">raw results</a>{{end}}. Semgrep and Opengrep run PandaWard's bundled rules. PandaWard is the built-in rules plus Opengrep, as a scan runs them when Opengrep is installed. "-" means no rule of that engine covers the category.</p>
+    <p class="sub">Benchmark commit <code>{{short .Commit}}</code>{{if .Asset}}, <a href="{{.Asset}}">raw results</a>{{end}}. The engines were developed against this suite. PandaWard is the built-in rules, its own taint engine and the bundled rules on Opengrep together, as a scan runs them when Opengrep is installed. "-" means no rule of that engine covers the category.</p>
     <div class="tablewrap"><table>
       <tr><th>Engine</th><th class="num">Average, covered</th><th class="num">Covered</th>{{range .Categories}}<th class="num">{{.}}</th>{{end}}</tr>
       {{$s := .}}{{range .Engines}}
@@ -61,7 +79,7 @@ const page = `<!doctype html>
   {{with .Latest.CVE}}
   <section>
     <h2>OpenSSF CVE Benchmark (JavaScript and TypeScript)</h2>
-    <p class="sub">{{.Scored}} real CVEs, each checked at the commit before and after its fix{{if .Unavailable}}; {{.Unavailable}} unavailable (repository gone){{end}}. Detected: a finding on a labelled vulnerable line. Fix recognized: that rule reports fewer findings in the file after the fix. PandaWard counts a CVE once when the built-in rules, the built-in taint engine or the bundled rules on Opengrep (Semgrep when Opengrep is not installed) find it, as a scan runs all three. The taint engine follows untrusted data from a source to a sink within and across the files of a JavaScript or TypeScript project. Benchmark commit <code>{{short .Commit}}</code>{{if .Asset}}, <a href="{{.Asset}}">raw results</a>{{end}}.</p>
+    <p class="sub">{{.Scored}} real CVEs, each checked at the commit before and after its fix; the taint engine was developed against them{{if .Unavailable}}; {{.Unavailable}} unavailable (repository gone){{end}}. Detected: a finding on a labelled vulnerable line. Fix recognized: that rule reports fewer findings in the file after the fix. PandaWard counts a CVE once when the built-in rules, the built-in taint engine or the bundled rules on Opengrep (Semgrep when Opengrep is not installed) find it, as a scan runs all three. The taint engine follows untrusted data from a source to a sink within and across the files of a JavaScript or TypeScript project. Benchmark commit <code>{{short .Commit}}</code>{{if .Asset}}, <a href="{{.Asset}}">raw results</a>{{end}}.</p>
     <div class="tablewrap"><table>
       <tr><th>Engine</th><th class="num">Detected</th><th class="num">Rate</th><th class="num">CWE match</th><th class="num">Fix recognized</th><th class="num">Still flagged after fix</th><th class="num">Scan time per CVE</th></tr>
       {{range .Engines}}
