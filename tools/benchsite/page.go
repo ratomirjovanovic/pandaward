@@ -5,8 +5,19 @@ const page = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PandaWard benchmarks</title>
-<meta name="description" content="PandaWard's measured detection on the OWASP Benchmarks for Java and Python and on real JavaScript CVEs, per release, with the commands to reproduce every number.">
+<title>PandaWard benchmarks: SAST results on OWASP and real CVEs</title>
+<meta name="description" content="PandaWard's measured detection on the OWASP Benchmarks for Java and Python and on real JavaScript CVEs, per release, with commands to reproduce every number.">
+<link rel="canonical" href="https://pandaward.dev/benchmarks/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PandaWard">
+<meta property="og:title" content="PandaWard benchmarks: SAST results on OWASP and real CVEs">
+<meta property="og:description" content="PandaWard's measured detection on the OWASP Benchmarks for Java and Python and on real JavaScript CVEs, per release, with commands to reproduce every number.">
+<meta property="og:url" content="https://pandaward.dev/benchmarks/">
+<meta property="og:image" content="https://pandaward.dev/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="PandaWard: local SAST with an evidence ledger">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.png">
 <link rel="stylesheet" href="../style.css">
 </head>

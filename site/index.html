@@ -3,10 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PandaWard</title>
-<meta name="description" content="Local, evidence-based application security assessment for your own code. A Go CLI and a Claude Code plugin. Passive by default.">
+<title>PandaWard: local SAST and security scanner for your code</title>
+<meta name="description" content="Open-source SAST that runs on your machine: taint analysis for JavaScript, TypeScript, Python, Java and Go, an evidence ledger and a Claude Code plugin.">
+<link rel="canonical" href="https://pandaward.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PandaWard">
+<meta property="og:title" content="PandaWard: local SAST and security scanner for your code">
+<meta property="og:description" content="Open-source SAST that runs on your machine: taint analysis for JavaScript, TypeScript, Python, Java and Go, an evidence ledger and a Claude Code plugin.">
+<meta property="og:url" content="https://pandaward.dev/">
+<meta property="og:image" content="https://pandaward.dev/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="PandaWard: local SAST with an evidence ledger">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareApplication",
+ "name": "PandaWard",
+ "url": "https://pandaward.dev/",
+ "image": "https://pandaward.dev/icon.png",
+ "description": "Open-source SAST that runs on your machine: taint analysis for JavaScript, TypeScript, Python, Java and Go, an evidence ledger and a Claude Code plugin.",
+ "applicationCategory": "SecurityApplication",
+ "operatingSystem": "Windows, macOS, Linux",
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ },
+ "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+ "downloadUrl": "https://github.com/ratomirjovanovic/pandaward/releases",
+ "sameAs": [
+  "https://github.com/ratomirjovanovic/pandaward"
+ ],
+ "author": {
+  "@type": "Person",
+  "name": "Ratomir Jovanovic",
+  "url": "https://github.com/ratomirjovanovic"
+ }
+}
+</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -23,7 +61,7 @@
   <div class="hero">
     <div>
       <h1>Security assessment that tells you what it did not test.</h1>
-      <p class="lead">PandaWard scans your own repository locally, keeps an evidence ledger across sessions, and reports undecided controls as plainly as failed ones. Use it as a CLI or as a Claude Code plugin.</p>
+      <p class="lead">PandaWard is an open-source static application security testing (SAST) tool. It scans your own repository locally, keeps an evidence ledger across sessions, and reports undecided controls as plainly as failed ones. Use it as a CLI or as a Claude Code plugin.</p>
       <div class="cta">
         <a class="btn primary" href="demo/">See the demo</a>
         <a class="btn" href="#install">Install</a>
