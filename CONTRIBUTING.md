@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping make PandaWard better.
+Thanks for helping make PandaWard better. Everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Before you start
 

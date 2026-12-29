@@ -1,0 +1,51 @@
+name: Bug
+description: PandaWard crashes, hangs, does not install or does something other than documented.
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a wrong or missed finding use the false positive or false negative form. Report vulnerabilities in PandaWard itself [privately](https://github.com/ratomirjovanovic/pandaward/security/advisories/new).
+        **Do not paste secrets, private code or reports from private projects.**
+  - type: input
+    id: version
+    attributes:
+      label: PandaWard version
+      description: Output of `pandaward version`.
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How do you run it?
+      options: [Claude Code plugin, CLI, GitHub Action, pre-commit, Another MCP client]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: The command or request, and its output with private paths and names removed.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: On a small, made-up project if you can.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This report contains no secrets, private code, internal hostnames or customer data.
+          required: true

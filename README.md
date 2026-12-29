@@ -5,8 +5,8 @@
 <h1 align="center">PandaWard</h1>
 
 <p align="center">
-  <b>Local, evidence-based application security assessment for your own code.</b><br>
-  A standalone Go CLI and a Claude Code plugin. Passive by default. Honest about what it did not test.
+  <b>Local, evidence-based SAST and application security assessment for your own code.</b><br>
+  Taint analysis for JavaScript, TypeScript, Python, Java and Go. A standalone CLI, an MCP server and a Claude Code plugin. Passive by default. Honest about what it did not test.
 </p>
 
 <p align="center">
@@ -514,7 +514,7 @@ Tell us, and the rule gets fixed. PandaWard is open source and its rules improve
 
 ## Community
 
-Ask questions, propose ideas and show what you built in [Discussions](https://github.com/ratomirjovanovic/pandaward/discussions); releases and changes in detection are announced there too. [SUPPORT.md](SUPPORT.md) says where each kind of question or report goes.
+Ask questions, propose ideas and show what you built in [Discussions](https://github.com/ratomirjovanovic/pandaward/discussions); releases and changes in detection are announced there too. [SUPPORT.md](SUPPORT.md) says where each kind of question or report goes, and the [Code of Conduct](CODE_OF_CONDUCT.md) applies everywhere in the project.
 
 ## Sponsoring
 

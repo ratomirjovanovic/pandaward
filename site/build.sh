@@ -17,6 +17,7 @@ cp "$here/index.html" "$here/style.css" "$out/"
 cp "$here/demo/index.html" "$here/demo/demo.js" "$out/demo/"
 # Agent Safety Lab report pages (generated with `pandaward lab report --html`).
 if [ -d "$here/lab" ]; then mkdir -p "$out/lab" && cp -r "$here/lab/." "$out/lab/"; fi
+cp "$here/social-preview.png" "$out/social-preview.png"
 if [ -f "$repo/.claude-plugin/icon.png" ]; then cp "$repo/.claude-plugin/icon.png" "$out/icon.png"; fi
 
 version="$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$repo/.claude-plugin/plugin.json" | head -n 1)"
@@ -202,6 +203,24 @@ print("main snapshot from run %d: %s" % (run["id"], ", ".join(sorted(found))))
 PY
 mkdir -p "$out/benchmarks"
 (cd "$repo" && go run ./tools/benchsite --snapshots "$here/benchmarks/snapshots" --snapshots "$snaps" --out "$out/benchmarks/index.html")
+
+# robots.txt and sitemap.xml. The build stops when a listed page is missing or
+# its canonical address, title, description or image does not match.
+python3 - "$out" <<'PY'
+import pathlib, re, sys
+out, base = pathlib.Path(sys.argv[1]), "https://pandaward.dev/"
+pages = ["", "demo/", "benchmarks/", "lab/"]
+for p in pages:
+    html = (out / p / "index.html").read_text(encoding="utf-8")
+    for want in ('<link rel="canonical" href="%s%s">' % (base, p), '<meta property="og:image" content="%ssocial-preview.png">' % base):
+        assert html.count(want) == 1, "%sindex.html lacks %s" % (p, want)
+    assert len(re.findall(r"<title>[^<]+</title>", html)) == 1, p + "index.html: title"
+    assert len(re.findall(r'<meta name="description" content="[^"]+">', html)) == 1, p + "index.html: description"
+assert (out / "social-preview.png").stat().st_size > 0
+(out / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % base, encoding="utf-8")
+(out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + "".join("  <url><loc>%s%s</loc></url>\n" % (base, p) for p in pages) + "</urlset>\n", encoding="utf-8")
+PY
 
 touch "$out/.nojekyll"
 echo "site built in $out"
