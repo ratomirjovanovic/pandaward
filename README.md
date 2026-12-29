@@ -43,6 +43,17 @@ Most scanners print a list of alerts and stop. PandaWard keeps a **ledger**: eve
   <br><sub>Findings from a real scan of the bundled vulnerable fixture. <a href="https://pandaward.dev/demo/">Open the live demo</a> for the terminal replay and the full report.</sub>
 </p>
 
+## PandaWard in plain words
+
+Built an app with AI and not sure if it is safe? PandaWard is like a home inspector for your code.
+
+- **What it does:** it reads your project and looks for common security mistakes, such as a password left in a file, a form that lets a stranger into your database, or a user who can make themselves admin.
+- **How you use it:** install the [Claude Code plugin](#quick-start), open your project and ask Claude: "Check the security of this project." You get a list with the most important problems first, and Claude fixes the ones you choose.
+- **What it does not do:** it does not run your app, and it does not upload your code to us. The scan does not change your code.
+- **What to keep in mind:** it misses problems, and many of its alarms are false, so ask Claude to explain one before you change anything. A clean result does not mean your app is safe.
+
+The rest of this page is more technical. The [website](https://pandaward.dev/) explains the results in the same plain way.
+
 ## Why PandaWard
 
 | | |
