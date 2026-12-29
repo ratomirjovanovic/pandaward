@@ -2,6 +2,19 @@
 
 All notable changes to PandaWard. Versions follow the release tags; each release page has binaries, checksums, the SBOM and build provenance. PandaWard was called PenSec before 0.2.0.
 
+## [0.2.22] - 2026-12-29
+
+### Added
+- JavaScript taint: Next.js entry points are analyzed with request data, in files under a package that depends on `next` (#633): the props of app router pages, layouts, templates and defaults, `generateMetadata` and `generateViewport`; the request and the route context of `route` handlers; every parameter of a server action (`'use server'`); and the context of `getServerSideProps` and `getInitialProps`. New sources are `request.nextUrl`, the body readers of the request, `cookies()` and `headers()` of `next/headers`, and `useSearchParams()` and `useParams()`. New sinks are `new Response` and `new NextResponse` with an HTML, XML, SVG or non-constant content type, and `redirect()` and `permanentRedirect()` of `next/navigation`. On three open-source Next.js applications this gave 20 new high findings: 5 likely true, 6 unclear and 9 false positives, whose causes are tracked in #637. The 12 JavaScript and TypeScript applications of round 3 did not change.
+
+### Changed
+- JavaScript taint: a sink matched by method name (`query`, `execute`) is not matched on an instance of a project class that defines that method; the body of the method is analyzed instead (#633).
+- The commits on `main` since 2026-10-30 have new ids; their content is the same, and the tags and releases did not change. If `scoop update` reports a merge conflict, run `scoop bucket rm pandaward` and add the bucket again; for Homebrew, `brew untap ratomirjovanovic/pandaward` and tap it again. In a clone, run `git fetch` and `git reset --hard origin/main` after saving your own changes.
+
+### Fixed
+- Built with Go 1.27.5, which fixes GO-2026-7052, GO-2026-7051 and GO-2026-7049 in `net/http` and GO-2026-7038 in `encoding/json` (#645).
+- README and site: Go and PHP are no longer listed as planned languages, and the closed #404 is no longer listed as a known weak spot.
+
 ## [0.2.21] - 2026-12-03
 
 ### Changed
