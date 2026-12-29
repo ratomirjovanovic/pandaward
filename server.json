@@ -8,13 +8,13 @@
     "source": "github"
   },
   "websiteUrl": "https://pandaward.dev/",
-  "version": "0.2.21",
+  "version": "0.2.22",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/ratomirjovanovic/pandaward/releases/download/v0.2.21/pandaward-mcp.mcpb",
-      "version": "0.2.21",
-      "fileSha256": "20ae8c9becd0b0fec1cd92f5d88ee6cbd0a6fdf2835ea630dfd7f76fa241ba1b",
+      "identifier": "https://github.com/ratomirjovanovic/pandaward/releases/download/v0.2.22/pandaward-mcp.mcpb",
+      "version": "0.2.22",
+      "fileSha256": "ea0c261954d80ee864c4f65d6f218a04f9e1f567db487a1f5a9bb8820ea6320f",
       "transport": {
         "type": "stdio"
       }
