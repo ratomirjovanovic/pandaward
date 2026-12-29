@@ -118,7 +118,7 @@ scoop bucket add pandaward https://github.com/ratomirjovanovic/pandaward; scoop 
 Or download a binary from the [releases page](https://github.com/ratomirjovanovic/pandaward/releases) (Linux and macOS on amd64 and arm64, Windows on amd64). For example on Linux:
 
 ```sh
-v=v0.2.21
+v=v0.2.22
 curl -fLO https://github.com/ratomirjovanovic/pandaward/releases/download/$v/pandaward-linux-amd64
 curl -fLO https://github.com/ratomirjovanovic/pandaward/releases/download/$v/SHA256SUMS
 sha256sum --ignore-missing -c SHA256SUMS
@@ -128,7 +128,7 @@ chmod +x pandaward-linux-amd64 && sudo mv pandaward-linux-amd64 /usr/local/bin/p
 On Windows (PowerShell), save `pandaward-windows-amd64.exe` as `pandaward.exe` in a folder on your `PATH`:
 
 ```powershell
-Invoke-WebRequest https://github.com/ratomirjovanovic/pandaward/releases/download/v0.2.21/pandaward-windows-amd64.exe -OutFile pandaward.exe
+Invoke-WebRequest https://github.com/ratomirjovanovic/pandaward/releases/download/v0.2.22/pandaward-windows-amd64.exe -OutFile pandaward.exe
 (Get-FileHash pandaward.exe).Hash   # compare with the line in SHA256SUMS
 ```
 
@@ -431,7 +431,7 @@ With [pre-commit](https://pre-commit.com), add this to `.pre-commit-config.yaml`
 ```yaml
 repos:
   - repo: https://github.com/ratomirjovanovic/pandaward
-    rev: v0.2.21
+    rev: v0.2.22
     hooks:
       - id: pandaward-system   # uses the pandaward on your PATH; use id: pandaward to build it with Go 1.27+
 ```
@@ -454,10 +454,10 @@ First measurements (corpus of 20 synthetic scenarios, 240 episodes on a Messages
 
 ## Roadmap
 
-Released as of 0.2.21:
+Released as of 0.2.22:
 
 - CLI, evidence ledger, scope policy, inventory, static and runtime reports, plugin, MCP server, signed reproducible releases.
-- A built-in data flow (taint) engine for JavaScript, TypeScript, Python and Java, with no other analyzer needed, and ReDoS detection.
+- A built-in data flow (taint) engine for JavaScript, TypeScript, Python, Java and Go (PHP experimental), with no other analyzer needed, and ReDoS detection. In Next.js applications it follows request data from pages, route handlers and server actions.
 - `pandaward verify-report`, the `pandaward_verify_report` MCP tool and a Stop hook check that catch an agent claiming PASS for a control the ledger does not have as PASS.
 - Public benchmarks measured on every change: OWASP Benchmark for Java and Python, OpenSSF CVE Benchmark for JavaScript and TypeScript ([pandaward.dev/benchmarks](https://pandaward.dev/benchmarks/)).
 - One independent measurement on code the engines were never tuned on: Snyk VulnBench 2.0, 108 attacker-reachable vulnerabilities in 20 real applications. Built-in only, PandaWard located 55 (51%, 95% interval 42% to 60%), far below its OWASP scores, which are development benchmarks. Go (9 of 32) is the largest gap. Protocol, per-case results and limits are in [research/vulnbench](research/vulnbench).
@@ -480,8 +480,8 @@ Next, in this order, and each claimed only once it is measured:
 | Step | Scope | State |
 |---|---|---|
 | Agent Safety Lab | two corpora measured (v1 and epistemic v2) on three Claude Code models, plus a triage track; next a held-out attack set and an arm that does not read the oracle's facts | in progress |
-| Accuracy | known weak spots: JavaScript XSS, findings still reported after a fix, Python request wrapper classes ([#404](https://github.com/ratomirjovanovic/pandaward/issues/404)), a second benchmark the rules were not tuned on | in progress |
-| More languages | Go, C#, Rust, Ruby, Kotlin, PHP, C and C++: for each a parser, lowering to the shared IR, a rule spec and a public benchmark | planned |
+| Accuracy | known weak spots: JavaScript XSS, findings still reported after a fix, a second benchmark the rules were not tuned on | in progress |
+| More languages | a public benchmark for Go, and PHP beyond experimental; then C#, Rust, Ruby, Kotlin, C and C++: for each a parser, lowering to the shared IR, a rule spec and a public benchmark | planned |
 | Built-in DAST baseline | no control stays BLOCKED only because ZAP is missing ([#265](https://github.com/ratomirjovanovic/pandaward/issues/265)) | planned |
 | Mobile and LLM endpoints | apktool and emulator or simulator storage checks, MobSF adapter, LLM endpoint tests | in progress |
 | 1.0 | frozen schemas ([done](docs/SCHEMAS.md)), at least 3 vulnerable and 3 safe cases per rule, external review | in progress |
