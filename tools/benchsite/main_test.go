@@ -199,6 +199,8 @@ func TestIndependentFiguresMatchResults(t *testing.T) {
 
 	vuln := read("vulnbench/builtin-refs.csv")
 	want(count(vuln, "located"), len(vuln))
+	vulnSemgrep := read("semgrep-compare/vulnbench-semgrep-refs.csv")
+	want(count(vulnSemgrep, "located"), len(vulnSemgrep))
 	for _, tool := range []string{"pandaward", "semgrep"} {
 		var all []map[string]string
 		for _, eco := range []string{"pip", "maven", "go"} {
