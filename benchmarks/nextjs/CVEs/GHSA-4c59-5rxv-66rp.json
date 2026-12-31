@@ -1,0 +1,23 @@
+{
+  "CVE": "GHSA-4c59-5rxv-66rp",
+  "state": "PUBLISHED",
+  "repository": "https://github.com/umami-software/umami.git",
+  "prePatch": {
+    "commit": "38aa19f4992d407b6b95aefa2eb9dfe7c65a3cce",
+    "weaknesses": [
+      {
+        "location": {
+          "file": "src/lib/params.ts",
+          "line": 86
+        },
+        "explanation": "Spreading the request-body filter object keeps the client-supplied prefix field, which is concatenated before the column name in SQL run by $queryRawUnsafe."
+      }
+    ]
+  },
+  "postPatch": {
+    "commit": "98937e71bd776a44c58190051a58cdac811a5daf"
+  },
+  "CWEs": [
+    "CWE-089"
+  ]
+}
